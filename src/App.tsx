@@ -1,7 +1,8 @@
 import './App.css'
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom"
 import HomePage from './pages/HomePage.tsx'
 import Layout from './components/Layout.tsx'
+import LoginPage from "./pages/LoginPage.tsx"
 
 function App() {
 
@@ -11,7 +12,7 @@ function App() {
               <Routes>
                   <Route path='/' element={<Layout />} >
                       <Route index element={<HomePage />} />
-                      {/*<Route path='login' element={} />*/}
+                      <Route path='login' element={<LoginPage />} />
                   </Route>
               </Routes>
           </BrowserRouter>
