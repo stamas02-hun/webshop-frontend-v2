@@ -24,3 +24,4 @@ dist-ssr
 *.sw?
 keystore.p12
 .env
+public/*.svg
