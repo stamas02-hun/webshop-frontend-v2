@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Shopping cart favicon">
+  <defs>
+    <linearGradient id="bg" x1="32" y1="20" x2="224" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b2442"/>
+      <stop offset="1" stop-color="#061225"/>
+    </linearGradient>
+    <linearGradient id="cart" x1="62" y1="66" x2="194" y2="198" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#73f7ff"/>
+      <stop offset="1" stop-color="#18c7e8"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="url(#bg)"/>
+
+  <g fill="none" stroke="url(#cart)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M54 70h24l18 92h82l20-66H92"/>
+    <path d="M104 126h78"/>
+  </g>
+
+  <g fill="url(#cart)">
+    <circle cx="112" cy="190" r="14"/>
+    <circle cx="176" cy="190" r="14"/>
+  </g>
+
+</svg>
