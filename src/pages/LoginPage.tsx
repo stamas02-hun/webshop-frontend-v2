@@ -6,7 +6,6 @@ export default function LoginPage(): ReactElement {
     const [usernameInput, setUsernameInput] = useState<string>('')
     const [passwordInput, setPasswordInput] = useState<string>('')
     const [hasError, setHasError] = useState<boolean>(false)
-    const navigate = useNavigate()
 
     const handleSubmit = async (e: SubmitEvent) => {
         e.preventDefault()
@@ -14,7 +13,7 @@ export default function LoginPage(): ReactElement {
     }
 
     return (
-        <form onSubmit={handleSubmit} className='bg-black/35 rounded-2xl border border-black/10 text-white flex flex-col p-5 items-center'>
+        <form onSubmit={handleSubmit} className='bg-black/35 rounded-2xl border border-black/10 text-white flex flex-col p-5 items-center w-[20vw] max-w-[400px]'>
             <UserRound opacity={0.4} size={70} strokeWidth={1.5} className='m-5' />
 
             <label htmlFor='usernameInput' className=''>Username</label>
@@ -29,7 +28,7 @@ export default function LoginPage(): ReactElement {
                 <span>Log in</span>
             </button>
 
-            <span>Don't have an account yet? <Link className='url' to='/register'>Sign up here!</Link></span>
+            <span>Don't have an account yet? <Link className='url' to='/signup'>Sign up here!</Link></span>
         </form>
     )
 }
