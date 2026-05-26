@@ -9,6 +9,7 @@
     --color-secondary-green: rgb(23, 139, 20);
 }
 
+/* BUTTONS */
 .button-add {
     @apply relative mt-4 w-full cursor-pointer overflow-hidden rounded-full p-3 text-xl transition-shadow duration-300 ease-in-out;
     background: var(--background-primary-green);
@@ -33,6 +34,22 @@
     box-shadow: 0 0 10px var(--color-secondary-green);
 }
 
+/* STYLES */
+.form-input {
+    padding: 12px;
+    margin-bottom: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.05);
+    border-radius: 100px;
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--color-primary-cyan);
+}
+
+/* FONTS */
 .url {
     text-decoration: underline;
     font-style: italic;
