@@ -50,6 +50,10 @@
     border-color: var(--color-primary-cyan);
 }
 
+.form-input-error, .form-input-error:focus {
+    border-color: rgb(185, 28, 28);
+}
+
 /* FONTS */
 .url {
     text-decoration: underline;
