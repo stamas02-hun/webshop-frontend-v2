@@ -1,1 +1,66 @@
 @import "tailwindcss";
+
+@theme {
+    --color-primary-cyan: rgb(23, 171, 209);
+    --color-secondary-cyan: rgb(18, 112, 140);
+    --background-primary-green: linear-gradient(135deg, rgb(47, 171, 44) 0%, rgb(9, 175, 20) 100%);
+    --background-secondary-green: linear-gradient(135deg,rgb(4, 240, 0) 1%, rgb(0, 212, 21) 100%);
+    --color-primary-green: rgb(26, 212, 23);
+    --color-secondary-green: rgb(23, 139, 20);
+}
+
+/* BUTTONS */
+.button-add {
+    @apply relative mt-4 w-full cursor-pointer overflow-hidden rounded-full p-3 text-xl transition-shadow duration-300 ease-in-out;
+    background: var(--background-primary-green);
+}
+
+.button-add>span {
+    position: relative;
+    z-index: 20;
+}
+
+.button-add::before {
+    @apply absolute inset-0 opacity-0 transition-opacity duration-500 ease-in-out;
+    content: '';
+    background: var(--background-secondary-green);
+}
+
+.button-add:hover::before {
+    @apply opacity-100;
+}
+
+.button-add:hover {
+    box-shadow: 0 0 10px var(--color-secondary-green);
+}
+
+/* STYLES */
+.form-input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.05);
+    border-radius: 100px;
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--color-primary-cyan);
+}
+
+.form-input-error, .form-input-error:focus {
+    border-color: rgb(185, 28, 28);
+}
+
+/* FONTS */
+.url {
+    text-decoration: underline;
+    font-style: italic;
+    color: var(--color-primary-cyan);
+}
+
+.url:hover {
+    color: var(--color-secondary-cyan);
+}
