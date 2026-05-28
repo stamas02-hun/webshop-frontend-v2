@@ -9,6 +9,11 @@
     --color-secondary-green: rgb(23, 139, 20);
 }
 
+/* FONT */
+* {
+    font-family: 'Inter', sans-serif;
+}
+
 /* BUTTONS */
 .button-add {
     @apply relative mt-4 w-full cursor-pointer overflow-hidden rounded-full p-3 text-xl transition-shadow duration-300 ease-in-out;
