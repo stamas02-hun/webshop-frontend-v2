@@ -1,6 +1,7 @@
 import { type ReactElement, type SubmitEvent, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { UserRoundPlus } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 export default function SignupPage(): ReactElement {
     const [emailInput, setEmailInput] = useState<string>('')
@@ -15,7 +16,13 @@ export default function SignupPage(): ReactElement {
     }
 
     return (
-        <form onSubmit={handleSubmit} className='bg-black/35 rounded-2xl border border-black/10 text-white flex flex-col p-5 items-center w-[20vw] max-w-[400px]'>
+        <motion.form
+            initial={{ scale: 0.98, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ ease: 'easeInOut' }}
+            onSubmit={handleSubmit}
+            className='bg-black/35 rounded-2xl border border-black/10 text-white flex flex-col p-5 items-center w-[20vw] max-w-[400px]'
+        >
             <UserRoundPlus opacity={0.4} size={70} strokeWidth={1.5} className='m-5' />
 
             <h2 className='text-3xl font-semibold mb-5'>Create an account</h2>
@@ -39,6 +46,6 @@ export default function SignupPage(): ReactElement {
             </button>
 
             <span>Already have an account? <Link className='url' to='/login'>Log in here!</Link></span>
-        </form>
+        </motion.form>
     )
 }
