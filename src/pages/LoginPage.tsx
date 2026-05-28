@@ -1,10 +1,11 @@
-import { type ReactElement, type SubmitEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { type ReactElement, type SubmitEvent, useState } from 'react'
+import toast from 'react-hot-toast'
 import { UserRound } from 'lucide-react'
-import AuthService from "../services/authService.ts"
-import type { LoginResponse } from "../types/types.ts"
-import { useAuthStore } from "../stores/authStore.ts"
-import { motion } from "motion/react"
+import { useAuthStore } from '../stores/authStore.ts'
+import { motion } from 'motion/react'
+import AuthService from '../services/authService.ts'
+import type { LoginResponse } from '../types/types.ts'
 
 export default function LoginPage(): ReactElement {
     const [usernameInput, setUsernameInput] = useState<string>('')
@@ -17,11 +18,20 @@ export default function LoginPage(): ReactElement {
         e.preventDefault()
 
         try {
+            if (usernameInput.length === 0 || passwordInput.length === 0) {
+                setHasError(true)
+                toast.error('Missing username or password')
+                return
+            }
+
             const result: LoginResponse = await AuthService.login({ username: usernameInput, password: passwordInput })
             storeLogin(result)
+            toast.success('Logged in successfully')
             navigate('/')
-        } catch (error) {
+        } catch (e) {
+            const error = e as Error
             console.log(error)
+            toast.error('Incorrect username or password')
             setHasError(true)
         }
     }

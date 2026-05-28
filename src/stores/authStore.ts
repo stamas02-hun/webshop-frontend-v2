@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import type {LoginResponse} from "../types/types.ts";
+import toast from 'react-hot-toast'
+import type { LoginResponse } from '../types/types.ts';
 
 type AuthStore = {
     user: LoginResponse | null
@@ -16,7 +17,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
     },
 
     logout: () => {
-        console.log('logout')
+        toast(`You have logged out. See you soon!`)
         set({ user: null})
     }
 }))

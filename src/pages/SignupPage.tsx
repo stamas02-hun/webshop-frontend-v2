@@ -1,9 +1,10 @@
-import { type ReactElement, type SubmitEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { UserRoundPlus } from 'lucide-react'
 import { motion } from 'framer-motion'
-import AuthService from "../services/authService.ts"
-import type { ApiError } from "../types/types.ts"
+import { type ReactElement, type SubmitEvent, useState } from 'react'
+import toast from 'react-hot-toast'
+import { UserRoundPlus } from 'lucide-react'
+import AuthService from '../services/authService.ts'
+import type { ApiError } from '../types/types.ts'
 
 export default function SignupPage(): ReactElement {
     const [emailInput, setEmailInput] = useState<string>('')
@@ -19,17 +20,21 @@ export default function SignupPage(): ReactElement {
 
         if (passwordInput !== passwordConfirmInput) {
             setErrors(prev => [...prev, 'password'])
+            toast.error('Passwords do not match')
             return
         } else if (usernameInput.length < 5 || usernameInput.length > 30) {
             setErrors(prev => [...prev, 'username'])
+            toast.error('Username must be between 5 and 30 characters')
             return
         }
 
         try {
             await AuthService.register({ email: emailInput, username: usernameInput, password: passwordInput })
+            toast.success('Successfully registered')
             navigate('/login')
         } catch (e) {
             const error = e as ApiError
+            toast.error(error.message)
             setErrors(prev => [...prev, error.field])
         }
     }
