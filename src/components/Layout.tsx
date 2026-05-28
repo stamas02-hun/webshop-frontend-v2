@@ -1,14 +1,14 @@
 import type { ReactElement } from 'react'
 import { Link, Outlet } from 'react-router-dom'
 import { Store } from 'lucide-react'
-import NavbarUserPanel from "./NavbarUserPanel.tsx";
+import NavbarUserPanel from "./NavbarUserPanel.tsx"
 
 const MENU_STYLE = `cursor-pointer select-none p-4 rounded-md text-2xl font-semibold text-gray-200 hover:text-primary-cyan hover:bg-[rgba(0,0,0,0.1)] hover:[text-shadow:0_0_15px_var(--color-primary-cyan)]`
 
 export default function Layout(): ReactElement {
 
     return (
-        <div className='bg-[rgb(25,25,25)] w-full h-screen flex flex-col'>
+        <div className='bg-[rgb(25,25,25)] w-full h-screen flex flex-col overflow-scroll'>
             <nav className='w-full h-[64px] px-2 border-b border-b-gray-800'>
                 <div className='grid grid-cols-[1fr_500px]'>
                     <div className='flex items-center'>
@@ -22,7 +22,7 @@ export default function Layout(): ReactElement {
                 </div>
             </nav>
 
-            <div className='flex-1 flex items-center justify-center'>
+            <div className='flex-1 flex items-center justify-center py-5'>
                 <Outlet />
             </div>
 
