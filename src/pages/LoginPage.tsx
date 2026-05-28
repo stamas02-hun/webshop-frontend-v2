@@ -14,7 +14,6 @@ export default function LoginPage(): ReactElement {
 
     const handleSubmit = async (e: SubmitEvent): Promise<void> => {
         e.preventDefault()
-        console.log(`username: ${usernameInput}; pw: ${passwordInput}`)
 
         try {
             const result: LoginResponse = await AuthService.login({ username: usernameInput, password: passwordInput })
