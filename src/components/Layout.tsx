@@ -24,7 +24,7 @@ export default function Layout({ ref }: { ref: RefObject<HTMLDivElement | null> 
 
     return (
         <div ref={ref} className='bg-[rgb(25,25,25)] w-full h-screen flex flex-col overflow-scroll'>
-            <nav className='w-full h-[64px] px-2 border-b border-b-gray-800'>
+            <nav className='relative z-[100] w-full h-[64px] px-2 border-b border-b-gray-800 bg-[rgb(25,25,25)]'>
                 <div className='grid grid-cols-[1fr_500px]'>
                     <div className='flex items-center'>
                         <Store size={40} className='mr-2 text-primary-cyan' />

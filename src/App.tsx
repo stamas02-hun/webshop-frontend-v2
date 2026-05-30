@@ -39,7 +39,7 @@ function App() {
             <Toaster
                 position='top-right'
                 reverseOrder={ true }
-                containerStyle={{ top: topOffset + 16 }}
+                containerStyle={{ top: topOffset + 16, zIndex: 99 }}
                 toastOptions={{
                     duration: 2500,
                     removeDelay: 500,
