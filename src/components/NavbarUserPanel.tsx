@@ -1,15 +1,15 @@
-import { type ReactElement, useEffect, useRef, useState } from "react"
+import { type ReactElement, useEffect, useRef, useState } from 'react'
 import { useAuthStore } from '../stores/authStore.ts'
 import { useNavigate } from 'react-router-dom'
 import { UserRound } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
-import LoadingSpinner from "./LoadingSpinner.tsx";
+import LoadingSpinner from "./LoadingSpinner.tsx"
 
 export default function NavbarUserPanel({ menuStyle }: { menuStyle: string }): ReactElement {
     const [menuOpen, setMenuOpen] = useState(false)
     const AuthStore = useAuthStore()
     const logout = useAuthStore((state) => state.logout)
-    const navigate = useNavigate();
+    const navigate = useNavigate()
     const ref = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {

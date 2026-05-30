@@ -22,6 +22,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
     },
 
     logout: () => {
+        localStorage.removeItem('user')
         toast(`You have logged out. See you soon!`)
         set({ user: null})
     },
