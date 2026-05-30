@@ -1,4 +1,6 @@
-import type { LoginRequest, LoginResponse, RegisterRequest } from "../types/types.ts"
+import toast from 'react-hot-toast'
+import type { LoginRequest, LoginResponse, RegisterRequest } from '../types/types.ts'
+import authFetch from '../utils/authFetch.ts'
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -41,9 +43,56 @@ const register = async (request: RegisterRequest) => {
     return json
 }
 
+const getStoredUser = (): LoginResponse | null => {
+    const storedUser = localStorage.getItem('user')
+
+    if (!storedUser) {
+        return null
+    }
+
+    try {
+        const user = JSON.parse(storedUser) as LoginResponse | null
+
+        if (!user || !user.token) {
+            localStorage.removeItem('user')
+            return null
+        }
+
+        return user
+    } catch {
+        localStorage.removeItem('user')
+        return null
+    }
+}
+
+const verify = async (): Promise<LoginResponse | null> => {
+    const storedUser = getStoredUser()
+
+    if (!storedUser) {
+        return null
+    }
+
+    const response: Response = await authFetch('/auth/verify', { method: 'POST' }, storedUser.token)
+
+    if (response.ok) {
+        const newToken: string = await response.text()
+        const user: LoginResponse = { ...storedUser, token: newToken }
+
+        localStorage.setItem('user', JSON.stringify(user))
+        toast('Welcome back!')
+        return user
+
+    } else {
+        localStorage.removeItem('user')
+        toast.error('Your token has expired, please log in again')
+        return null
+    }
+}
+
 const AuthService = {
     login,
-    register
+    register,
+    verify
 }
 
 export default AuthService

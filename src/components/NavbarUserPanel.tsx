@@ -3,10 +3,11 @@ import { useAuthStore } from '../stores/authStore.ts'
 import { useNavigate } from 'react-router-dom'
 import { UserRound } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
+import LoadingSpinner from "./LoadingSpinner.tsx";
 
 export default function NavbarUserPanel({ menuStyle }: { menuStyle: string }): ReactElement {
     const [menuOpen, setMenuOpen] = useState(false)
-    const user = useAuthStore((state) => state.user)
+    const AuthStore = useAuthStore()
     const logout = useAuthStore((state) => state.logout)
     const navigate = useNavigate();
     const ref = useRef<HTMLDivElement | null>(null);
@@ -36,11 +37,15 @@ export default function NavbarUserPanel({ menuStyle }: { menuStyle: string }): R
 
     return (
         <div className='flex items-center select-none'>
-            { user ? (
+            { AuthStore.loading ? (
+                <div className='flex m-2'>
+                    <LoadingSpinner />
+                </div>
+            ) : AuthStore.user ? (
                 <div ref={ref} className='relative' onClick={() => setMenuOpen((prev) => !prev)}>
                     <div className={`${menuStyle} flex items-center`}>
                         <UserRound className='mr-2' size={25} />
-                        <span>{user.username}</span>
+                        <span>{AuthStore.user!.username}</span>
                     </div>
                     <AnimatePresence>
                         { menuOpen && (
@@ -59,12 +64,11 @@ export default function NavbarUserPanel({ menuStyle }: { menuStyle: string }): R
                     </AnimatePresence>
                 </div>
             ) : (
-                <>
-                    <span className={menuStyle} onClick={() => navigate('/login')}>Log in</span>
-                    <span className={menuStyle} onClick={() => navigate('/signup')}>Register</span>
-                </>
-            )
+                    <>
+                        <span className={menuStyle} onClick={() => navigate('/login')}>Log in</span>
+                        <span className={menuStyle} onClick={() => navigate('/signup')}>Register</span>
+                    </>
+                )}
+                    </div>
+                )
             }
-        </div>
-    )
-}

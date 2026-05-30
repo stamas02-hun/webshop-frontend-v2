@@ -1,6 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
-import {useEffect, useRef, useState} from 'react'
+import { useEffect, useRef, useState } from 'react'
 import HomePage from './pages/HomePage.tsx'
 import Layout from './components/Layout.tsx'
 import LoginPage from './pages/LoginPage.tsx'
@@ -17,7 +17,6 @@ function App() {
         const handleScroll = () => {
             const scrollY = containerRef.current!.scrollTop
             setTopOffset(scrollY > 64 ? 0 : 64 - scrollY)
-            console.log(scrollY)
         }
 
         containerRef.current.addEventListener('scroll', handleScroll)
