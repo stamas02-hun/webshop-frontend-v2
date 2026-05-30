@@ -72,7 +72,7 @@ const verify = async (): Promise<LoginResponse | null> => {
         return null
     }
 
-    const response: Response = await authFetch('/auth/verify', { method: 'POST' }, storedUser.token)
+    const response: Response = await authFetch('/auth/verify', { method: 'GET' }, storedUser.token)
 
     if (response.ok) {
         const newToken: string = await response.text()

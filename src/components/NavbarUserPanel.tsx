@@ -64,11 +64,11 @@ export default function NavbarUserPanel({ menuStyle }: { menuStyle: string }): R
                     </AnimatePresence>
                 </div>
             ) : (
-                    <>
-                        <span className={menuStyle} onClick={() => navigate('/login')}>Log in</span>
-                        <span className={menuStyle} onClick={() => navigate('/signup')}>Register</span>
-                    </>
-                )}
-                    </div>
-                )
-            }
+                <>
+                    <span className={menuStyle} onClick={() => navigate('/login')}>Log in</span>
+                    <span className={menuStyle} onClick={() => navigate('/signup')}>Register</span>
+                </>
+            )}
+        </div>
+    )
+}
