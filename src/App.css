@@ -9,6 +9,10 @@
     --color-secondary-cyan: rgb(18, 112, 140);
     --color-primary-green: rgb(26, 212, 23);
     --color-secondary-green: rgb(23, 139, 20);
+    --color-gray: rgb(25, 25, 25);
+    --color-gray-hover: rgb(22, 22, 22);
+    --color-gray-secondary: rgb(13, 13, 13);
+    --color-gray-secondary-hover: rgb(8, 8, 8);
 }
 
 @utility menuitem {

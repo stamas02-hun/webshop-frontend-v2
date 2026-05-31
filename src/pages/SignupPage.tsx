@@ -40,36 +40,38 @@ export default function SignupPage(): ReactElement {
     }
 
     return (
-        <motion.form
-            initial={{ scale: 0.98, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ ease: 'easeInOut' }}
-            onSubmit={handleSubmit}
-            className='bg-black/35 rounded-2xl border border-black/10 text-white flex flex-col p-5 items-center w-[20vw] max-w-[400px]'
-        >
-            <UserRoundPlus opacity={0.4} size={70} strokeWidth={1.5} className='m-5' />
+        <div className='flex-1 flex items-center justify-center'>
+            <motion.form
+                initial={{ scale: 0.98, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ ease: 'easeInOut' }}
+                onSubmit={handleSubmit}
+                className='bg-black/35 rounded-2xl border border-black/10 text-white flex flex-col p-5 items-center w-[20vw] max-w-[400px]'
+            >
+                <UserRoundPlus opacity={0.4} size={70} strokeWidth={1.5} className='m-5' />
 
-            <h2 className='text-3xl font-semibold mb-5'>Create an account</h2>
+                <h2 className='text-3xl font-semibold mb-5'>Create an account</h2>
 
-            <label htmlFor='usernameInput'>Username</label>
-            <input id='usernameInput' placeholder='JohnDoe12' type='text' className={`form-input ${errors.includes('username') && 'form-input-error'}`} onChange={(e) => setUsernameInput(e.target.value)} />
+                <label htmlFor='usernameInput'>Username</label>
+                <input id='usernameInput' placeholder='JohnDoe12' type='text' className={`form-input ${errors.includes('username') && 'form-input-error'}`} onChange={(e) => setUsernameInput(e.target.value)} />
 
-            <label htmlFor='emailInput'>E-mail address</label>
-            <input id='usernameInput' placeholder='example@mail.com' type='email' className={`form-input ${errors.includes('email') && 'form-input-error'}`} onChange={(e) => setEmailInput(e.target.value)} />
+                <label htmlFor='emailInput'>E-mail address</label>
+                <input id='usernameInput' placeholder='example@mail.com' type='email' className={`form-input ${errors.includes('email') && 'form-input-error'}`} onChange={(e) => setEmailInput(e.target.value)} />
 
-            <label htmlFor='passwordInput'>Password</label>
-            <input id='passwordInput' placeholder='******' type='password' className={`form-input ${errors.includes('password') && 'form-input-error'}`} onChange={(e) => setPasswordInput(e.target.value)} />
+                <label htmlFor='passwordInput'>Password</label>
+                <input id='passwordInput' placeholder='******' type='password' className={`form-input ${errors.includes('password') && 'form-input-error'}`} onChange={(e) => setPasswordInput(e.target.value)} />
 
-            <label htmlFor='passwordConfirmInput'>Confirm password</label>
-            <input id='passwordConfirmInput' placeholder='******' type='password' className={`form-input ${errors.includes('password') && 'form-input-error'}`} onChange={(e) => setPasswordConfirmInput(e.target.value)} />
+                <label htmlFor='passwordConfirmInput'>Confirm password</label>
+                <input id='passwordConfirmInput' placeholder='******' type='password' className={`form-input ${errors.includes('password') && 'form-input-error'}`} onChange={(e) => setPasswordConfirmInput(e.target.value)} />
 
-            <div className='h-px w-full bg-gradient-to-r from-transparent via-gray-400/20 to-transparent' />
+                <div className='h-px w-full bg-gradient-to-r from-transparent via-gray-400/20 to-transparent' />
 
-            <button type='submit' className='button-add mb-2'>
-                <span>Sign up</span>
-            </button>
+                <button type='submit' className='button-add mb-2'>
+                    <span>Sign up</span>
+                </button>
 
-            <span>Already have an account? <Link className='url' to='/login'>Log in here!</Link></span>
-        </motion.form>
+                <span>Already have an account? <Link className='url' to='/login'>Log in here!</Link></span>
+            </motion.form>
+        </div>
     )
 }

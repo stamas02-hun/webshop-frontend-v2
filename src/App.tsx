@@ -6,6 +6,7 @@ import Layout from './components/Layout.tsx'
 import LoginPage from './pages/LoginPage.tsx'
 import SignupPage from './pages/SignupPage.tsx'
 import './App.css'
+import ShopPage from "./pages/ShopPage.tsx";
 
 function App() {
     const [topOffset, setTopOffset] = useState(64)
@@ -33,6 +34,7 @@ function App() {
                         <Route index element={<HomePage />} />
                         <Route path='login' element={<LoginPage />} />
                         <Route path='signup' element={<SignupPage />} />
+                        <Route path='products' element={<ShopPage />} />
                     </Route>
                 </Routes>
             </BrowserRouter>

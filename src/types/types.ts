@@ -71,7 +71,7 @@ export type Brand = {
     }
 }
 
-type Product = {
+export type Product = {
     id: number
     categoryId: number
     categoryName: string
@@ -91,6 +91,18 @@ type Product = {
 export type ProductPage = {
     totalElements: number
     totalPages: number
+    pageable: {
+        paged: boolean
+        pageNumber: number
+        pageSize: number
+        unpaged: boolean
+        offset: number
+        sort: {
+            sorted: boolean
+            unsorted: boolean
+            empty: boolean
+        }
+    }
     first: boolean
     last: boolean
     size: number
