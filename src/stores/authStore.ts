@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import toast from 'react-hot-toast'
-import type { LoginResponse } from '../types/types.ts';
+import type { LoginResponse } from '../types/types.ts'
 
 type AuthStore = {
     user: LoginResponse | null
@@ -17,7 +17,6 @@ export const useAuthStore = create<AuthStore>((set) => ({
     loading: true,
 
     login: (user: LoginResponse) => {
-        console.log('login')
         set({ user: user })
     },
 
