@@ -11,8 +11,8 @@
     --color-secondary-green: rgb(23, 139, 20);
     --color-gray: rgb(25, 25, 25);
     --color-gray-hover: rgb(22, 22, 22);
-    --color-gray-secondary: rgb(13, 13, 13);
-    --color-gray-secondary-hover: rgb(8, 8, 8);
+    --color-gray-secondary: rgb(16, 16, 16);
+    --color-gray-secondary-hover: rgb(12, 12, 12);
 }
 
 @utility menuitem {

@@ -1,5 +1,5 @@
 /* AUTH */
-import type { ReactElement } from 'react'
+import type { ReactElement, RefObject } from 'react'
 
 export type Role = {
     authority: string
@@ -109,4 +109,9 @@ export type ProductPage = {
     content: Product[]
 }
 
+/* MISC */
 export type LoadState = 'LOADING' | 'SUCCESS' | 'FAILED'
+
+export type LayoutContext = {
+    scrollContainerRef: RefObject<HTMLDivElement | null>
+}
