@@ -11,6 +11,21 @@
     --color-secondary-green: rgb(23, 139, 20);
 }
 
+@utility menuitem {
+    @apply  cursor-pointer
+            select-none
+            p-3
+            rounded-md
+            text-xl
+            font-semibold
+            text-gray-200
+            hover:text-primary-cyan
+            group-hover:text-primary-cyan
+            hover:bg-[#161616]
+            group-hover:bg-[#161616]
+            hover:[text-shadow:0_0_15px_var(--color-primary-cyan)]
+}
+
 /* FONT */
 * {
     font-family: 'Inter', sans-serif;

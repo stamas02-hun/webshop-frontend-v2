@@ -1,4 +1,6 @@
 /* AUTH */
+import type { ReactElement } from 'react'
+
 export type Role = {
     authority: string
 }
@@ -27,4 +29,20 @@ export type RegisterRequest = {
 export type ApiError = {
     message: string,
     field: string,
+}
+
+/* DROPDOWN MENU */
+export type DropdownProps = {
+    label: string
+    items: {
+        title: string
+        url?: string
+        action?: () => void
+        submenu?: {
+            title: string
+            icon?: ReactElement
+            url?: string
+            action?: () => void
+        }[]
+    }[]
 }
