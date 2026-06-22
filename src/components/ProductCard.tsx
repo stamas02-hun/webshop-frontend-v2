@@ -15,7 +15,7 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
                     animate={{ scale: hover ? 1.05 : 1, rotate: hover ? -1 : 0 }}
                     transition={{ duration: 0.2, ease: 'easeInOut' }}
                     className='h-[200px]'
-                    src={`${API_URL}/pictures/?i=${product.picturePaths[0]}`}
+                    src={`${API_URL}/pictures/?i=${product.picturePathsMd[0] ?? ''}`}
                     alt={`Picture of ${product.name}`}
                 />
             </div>

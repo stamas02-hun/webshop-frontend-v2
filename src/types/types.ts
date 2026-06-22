@@ -81,6 +81,8 @@ export type Product = {
     name: string
     description: string
     picturePaths: string[]
+    picturePathsMd: string[]
+    picturePathsSm: string[]
     price: number
     discount: number
     discountedPrice: number
