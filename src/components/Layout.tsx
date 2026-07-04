@@ -10,9 +10,11 @@ import { type Brand } from '../types/types.ts'
 
 export default function Layout({ ref }: { ref: RefObject<HTMLDivElement | null> }): ReactElement {
     const loginUser = useAuthStore(state => state.login)
+    const user = useAuthStore(state => state.user)
     const setLoading = useAuthStore(state => state.setLoading)
     const initShop = useShopStore(state => state.init)
     const shopStore = useShopStore()
+    const hasWorkerRole = user?.roles.some(role => role.authority === 'ROLE_WORKER') ?? false
 
     useEffect(() => {
         AuthService.verify().then(user => {
@@ -57,7 +59,16 @@ export default function Layout({ ref }: { ref: RefObject<HTMLDivElement | null> 
                                     }
                                 })
                             ]}
-                        />
+                        />'
+                        { hasWorkerRole && <MenuDropdown
+                            label={'Worker HUB'}
+                            items={[
+                                { title: 'Dashboard', url: '' },
+                                { title: 'Manage products', url: '' },
+                                { title: 'Manage discounts', url: '' },
+                                { title: 'Manage orders', url: '' }
+                            ]}
+                        /> }
                     </div>
                     <div className='flex items-center justify-end'>
                         <NavbarUserPanel menuStyle='menuitem'/>

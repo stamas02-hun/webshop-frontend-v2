@@ -75,8 +75,8 @@ const verify = async (): Promise<LoginResponse | null> => {
     const response: Response = await authFetch('/auth/verify', { method: 'GET' }, storedUser.token)
 
     if (response.ok) {
-        const newToken: string = await response.text()
-        const user: LoginResponse = { ...storedUser, token: newToken }
+        const user: LoginResponse = await response.json()
+        user.token = storedUser.token
 
         localStorage.setItem('user', JSON.stringify(user))
         toast('Welcome back!')

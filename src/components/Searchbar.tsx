@@ -1,12 +1,12 @@
-import { type Dispatch, type ReactElement, type SetStateAction, useState } from 'react'
+import { type Dispatch, type SubmitEvent, type MouseEvent, type ReactElement, type SetStateAction, useState } from 'react'
 import { Search } from 'lucide-react'
 
 export default function Searchbar({ search, setSearch }: { search: string, setSearch: Dispatch<SetStateAction<string>> }): ReactElement {
     const [input, setInput] = useState<string>('')
 
-    const handleSubmit = (event) => {
+    const handleSubmit = (event: SubmitEvent<HTMLFormElement> | MouseEvent<SVGSVGElement>) => {
         event.preventDefault()
-        setSearch(input)
+        if (input !== search) setSearch(input)
     }
 
     return (
