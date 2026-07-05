@@ -1,12 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-    --color-primary-cyan: rgb(23, 171, 209);
-    --color-secondary-cyan: rgb(18, 112, 140);
     --background-primary-green: linear-gradient(135deg, rgb(47, 171, 44) 0%, rgb(9, 175, 20) 100%);
     --background-secondary-green: linear-gradient(135deg,rgb(4, 240, 0) 1%, rgb(0, 212, 21) 100%);
+    --background-primary-red: linear-gradient(135deg, rgb(220, 53, 69) 0%, rgb(198, 40, 40) 100%);
+    --background-secondary-red: linear-gradient(135deg, rgb(255, 82, 82) 1%, rgb(211, 47, 47) 100%);
+    --color-primary-cyan: rgb(23, 171, 209);
+    --color-secondary-cyan: rgb(18, 112, 140);
     --color-primary-green: rgb(26, 212, 23);
     --color-secondary-green: rgb(23, 139, 20);
+    --color-gray: rgb(25, 25, 25);
+    --color-gray-hover: rgb(22, 22, 22);
+    --color-gray-secondary: rgb(16, 16, 16);
+    --color-gray-secondary-hover: rgb(12, 12, 12);
+}
+
+@utility menuitem {
+    @apply  cursor-pointer
+            select-none
+            p-3
+            rounded-md
+            text-xl
+            font-semibold
+            text-gray-200
+            hover:text-primary-cyan
+            group-hover:text-primary-cyan
+            hover:bg-[#161616]
+            group-hover:bg-[#161616]
+            hover:[text-shadow:0_0_15px_var(--color-primary-cyan)]
 }
 
 /* FONT */
@@ -16,7 +37,7 @@
 
 /* BUTTONS */
 .button-add {
-    @apply relative mt-4 w-full cursor-pointer overflow-hidden rounded-full p-3 text-xl transition-shadow duration-300 ease-in-out;
+    @apply relative mt-4 w-full cursor-pointer overflow-hidden rounded-full p-3 text-xl transition-shadow duration-300 ease-in-out text-white;
     background: var(--background-primary-green);
 }
 
