@@ -7,6 +7,7 @@ import AuthService from '../services/authService.ts'
 import MenuDropdown from './MenuDropdown.tsx'
 import { useShopStore } from '../stores/shopStore.ts'
 import { type Brand } from '../types/types.ts'
+import ShoppingCartSidePanel from './ShoppingCartSidePanel.tsx'
 
 export default function Layout({ ref }: { ref: RefObject<HTMLDivElement | null> }): ReactElement {
     const loginUser = useAuthStore(state => state.login)
@@ -72,6 +73,7 @@ export default function Layout({ ref }: { ref: RefObject<HTMLDivElement | null> 
                     </div>
                     <div className='flex items-center justify-end'>
                         <NavbarUserPanel menuStyle='menuitem'/>
+                        <ShoppingCartSidePanel />
                     </div>
                 </div>
             </nav>

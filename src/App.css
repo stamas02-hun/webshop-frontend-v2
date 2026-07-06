@@ -13,6 +13,8 @@
     --color-gray-hover: rgb(22, 22, 22);
     --color-gray-secondary: rgb(16, 16, 16);
     --color-gray-secondary-hover: rgb(12, 12, 12);
+    --color-primary-red: rgb(220, 53, 69);
+    --color-secondary-red: rgb(255, 82, 82);
 }
 
 @utility menuitem {
@@ -58,6 +60,45 @@
 
 .button-add:hover {
     box-shadow: 0 0 10px var(--color-secondary-green);
+}
+
+.button-disabled {
+    cursor: not-allowed;
+    background: gray !important;
+}
+
+.button-disabled:hover {
+    cursor: not-allowed;
+    background: gray !important;
+    box-shadow: none !important;
+}
+
+.button-disabled::before {
+    background: gray !important;
+}
+
+.button-remove {
+    @apply relative mt-4 w-full cursor-pointer overflow-hidden rounded-full p-3 text-xl transition-shadow duration-300 ease-in-out text-white;
+    background: var(--background-primary-red);
+}
+
+.button-remove>span {
+    position: relative;
+    z-index: 20;
+}
+
+.button-remove::before {
+    @apply absolute inset-0 opacity-0 transition-opacity duration-500 ease-in-out;
+    content: '';
+    background: var(--background-secondary-red);
+}
+
+.button-remove:hover::before {
+    @apply opacity-100;
+}
+
+.button-remove:hover {
+    box-shadow: 0 0 10px var(--color-secondary-red);
 }
 
 /* STYLES */

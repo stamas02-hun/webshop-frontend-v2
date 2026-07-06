@@ -111,6 +111,56 @@ export type ProductPage = {
     content: Product[]
 }
 
+/* CART */
+export type CartItem = {
+    id: number
+    product: Product
+    quantity: number
+}
+
+export type Cart = {
+    id: number
+    userId: number | null
+    cartItems: CartItem[]
+}
+
+/*
+* {
+  "id": 0,
+  "userId": 0,
+  "cartItems": [
+    {
+      "id": 0,
+      "product": {
+        "id": 0,
+        "categoryId": 0,
+        "categoryName": "string",
+        "brandId": 0,
+        "brandName": "string",
+        "brandPicturePath": "string",
+        "name": "string",
+        "description": "string",
+        "picturePaths": [
+          "string"
+        ],
+        "picturePathsSm": [
+          "string"
+        ],
+        "picturePathsMd": [
+          "string"
+        ],
+        "price": 0,
+        "discount": 0.1,
+        "discountedPrice": 0,
+        "stock": 0,
+        "featured": true
+      },
+      "quantity": 0
+    }
+  ]
+}
+* */
+
 /* MISC */
 export type LoadState = 'LOADING' | 'SUCCESS' | 'FAILED'
 
