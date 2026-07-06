@@ -32,6 +32,40 @@
             hover:[text-shadow:0_0_15px_var(--color-primary-cyan)]
 }
 
+@utility profile-setting-container {
+    @apply  cursor-pointer
+            select-none
+            p-3
+            w-full
+            rounded-md
+            text-xl
+            font-semibold
+            text-gray-200
+            bg-gray-secondary
+            border
+            border-gray-secondary
+            hover:border-primary-cyan
+}
+
+@utility profile-settings-form {
+    @apply  flex
+            flex-col
+            items-center
+            justify-center
+            p-3
+            mx-auto
+            w-[50%]
+            gap-2
+}
+
+@utility profile-settings-form-input {
+    @apply rounded-xl
+    border
+    border-gray-200
+    p-1
+    text-center
+}
+
 /* FONT */
 * {
     font-family: 'Inter', sans-serif;

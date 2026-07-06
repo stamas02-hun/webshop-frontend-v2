@@ -6,7 +6,8 @@ import Layout from './components/Layout.tsx'
 import LoginPage from './pages/LoginPage.tsx'
 import SignupPage from './pages/SignupPage.tsx'
 import './App.css'
-import ShopPage from "./pages/ShopPage.tsx";
+import ShopPage from './pages/ShopPage.tsx'
+import ProfilePage from './pages/ProfilePage.tsx'
 
 function App() {
     const [topOffset, setTopOffset] = useState(64)
@@ -35,13 +36,14 @@ function App() {
                         <Route path='login' element={<LoginPage />} />
                         <Route path='signup' element={<SignupPage />} />
                         <Route path='products' element={<ShopPage />} />
+                        <Route path='profile' element={<ProfilePage />} />
                     </Route>
                 </Routes>
             </BrowserRouter>
             <Toaster
                 position='top-right'
                 reverseOrder={ true }
-                containerStyle={{ top: topOffset + 16, zIndex: 99 }}
+                containerStyle={{ top: topOffset + 16, zIndex: 200 }}
                 toastOptions={{
                     duration: 2500,
                     removeDelay: 500,

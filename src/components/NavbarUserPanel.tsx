@@ -3,7 +3,7 @@ import { useAuthStore } from '../stores/authStore.ts'
 import { useNavigate } from 'react-router-dom'
 import { UserRound } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
-import LoadingSpinner from "./LoadingSpinner.tsx"
+import LoadingSpinner from './LoadingSpinner.tsx'
 
 export default function NavbarUserPanel({ menuStyle }: { menuStyle: string }): ReactElement {
     const [menuOpen, setMenuOpen] = useState(false)
@@ -56,7 +56,7 @@ export default function NavbarUserPanel({ menuStyle }: { menuStyle: string }): R
                                 transition={{ duration: 0.4, ease: 'easeInOut' }}
                                 className='absolute top-full right-0 flex flex-col bg-black/35'
                             >
-                                <span className={`${menuStyle} text-nowrap text-base`}>Manage profile</span>
+                                <span onClick={() => navigate('/profile')} className={`${menuStyle} text-nowrap text-base`}>Manage profile</span>
                                 <span className={`${menuStyle} text-nowrap text-base`}>My orders</span>
                                 <span className={`${menuStyle} text-nowrap text-base`} onClick={handleLogout}>Log out</span>
                             </motion.div>

@@ -46,7 +46,7 @@ export default function SignupPage(): ReactElement {
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ ease: 'easeInOut' }}
                 onSubmit={handleSubmit}
-                className='bg-black/35 rounded-2xl border border-black/10 text-white flex flex-col p-5 items-center w-[20vw] max-w-[400px]'
+                className='bg-black/35 rounded-2xl border border-primary-cyan text-white flex flex-col p-5 items-center w-[20vw] max-w-[400px]'
             >
                 <UserRoundPlus opacity={0.4} size={70} strokeWidth={1.5} className='m-5' />
 

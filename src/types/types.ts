@@ -25,6 +25,26 @@ export type RegisterRequest = {
     password: string
 }
 
+export type Address ={
+    id?: number
+    county: string
+    postalCode: string
+    city: string
+    street: string
+    houseNumber: string
+    additionalInfo: string
+}
+
+export type NewAddress = {
+    userId: number
+    county: string
+    postalCode: string
+    city: string
+    street: string
+    houseNumber: string
+    additionalInfo: string
+}
+
 /* ERROR */
 export type ApiError = {
     message: string
