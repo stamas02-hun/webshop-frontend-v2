@@ -5,6 +5,8 @@ import { useAuthStore } from '../stores/authStore.ts'
 import CartService from '../services/cartService.ts'
 import LoadingSpinner from './LoadingSpinner.tsx'
 import { ArrowRight, Minus, Plus, ShoppingCart } from 'lucide-react'
+import { useCartStore } from '../stores/cartStore.ts'
+import toast from 'react-hot-toast'
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -14,11 +16,18 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
     const [amount, setAmount] = useState<number>(1)
     const [buttonHover, setButtonHover] = useState<boolean>(false)
     const user = useAuthStore(state => state.user)
+    const setCart = useCartStore(state => state.setCart)
 
     const handleAddToCart = () => {
         if (loading || product.stock === 0) return
         setLoading(true)
-        CartService.addProductToCart(user ? user.id : null, product.id, amount).then(() => setLoading(false))
+        CartService.addProductToCart(user ? user.id : null, product.id, amount).then((cart) => {
+            setCart(cart)
+        }).catch((error) => {
+            toast.error((error as Error).message)
+        }).finally(() => {
+            setLoading(false)
+        })
     }
 
     const handleChangeAmount = (x: number) => {

@@ -1,14 +1,15 @@
 import { ShoppingCart, X } from 'lucide-react'
-import {type Dispatch, type SetStateAction, useEffect, useState} from 'react'
-import type {Cart, CartItem} from '../types/types.ts'
+import { useEffect, useState } from 'react'
+import type { Cart, CartItem } from '../types/types.ts'
 import CartService from '../services/cartService.ts'
 import { useAuthStore } from '../stores/authStore.ts'
 import { AnimatePresence, motion } from 'framer-motion'
-import LoadingSpinner from "./LoadingSpinner.tsx";
+import LoadingSpinner from './LoadingSpinner.tsx'
+import { useCartStore } from '../stores/cartStore.ts'
 
 const API_URL=import.meta.env.VITE_API_URL;
 
-function CartItem({ item, userId, setCart }: { item: CartItem, userId: number | null, setCart: Dispatch<SetStateAction<Cart | null>> }) {
+function CartItem({ item, userId, setCart }: { item: CartItem, userId: number | null, setCart: (cart: Cart | null) => void }) {
     const handleRemove = () => {
         CartService.removeProductFromCart(userId, item.product.id).then((resp) => setCart(resp))
     }
@@ -30,21 +31,24 @@ function CartItem({ item, userId, setCart }: { item: CartItem, userId: number | 
 }
 
 export default function ShoppingCartSidePanel() {
-    const [loading, setLoading] = useState(true)
     const [isOpen, setIsOpen] = useState(false)
-    const [cart, setCart] = useState<Cart | null>(null)
     const [isClearInProgress, setIsClearInProgress] = useState(false)
     const user = useAuthStore(state => state.user)
+    const cart = useCartStore(state => state.cart)
+    const loading = useCartStore(state => state.loading)
+    const setCart = useCartStore(state => state.setCart)
+    const setLoading = useCartStore(state => state.setLoading)
     const total = cart?.cartItems.reduce((sum, item) => {
         return sum + (item.product.discountedPrice ?? item.product.price) * item.quantity
     }, 0) ?? 0
 
     useEffect(() => {
+        setLoading(true)
         CartService.fetchCart(user ? user.id : null).then(resp => {
             setCart(resp)
             setLoading(false)
         })
-    }, [user])
+    }, [user, setCart, setLoading])
 
     const handleClearCart = () => {
         if (isClearInProgress) return

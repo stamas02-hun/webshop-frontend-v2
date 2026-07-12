@@ -20,7 +20,7 @@ const fetchCart = async (userId: number | null): Promise<Cart> => {
 
 const addProductToCart = async (userId: number | null, productId: number, quantity: number | null): Promise<Cart> => {
     if (userId === null) {
-        const cart: Cart = JSON.parse(localStorage.getItem('cart') ?? '{ id: 0, userId: null, cartItems: [] }') as Cart
+        const cart = await fetchCart(null)
         const newCartItems: CartItem[] = [...cart.cartItems]
 
         if (newCartItems.some(cartItem => cartItem.product.id === productId)) {
@@ -40,6 +40,7 @@ const addProductToCart = async (userId: number | null, productId: number, quanti
 
         cart.cartItems = newCartItems
         localStorage.setItem('cart', JSON.stringify(cart))
+        toast.success('Product added to cart')
         return cart
     } else {
         const response: Response = await authFetch(`/cart/add?userId=${userId}&productId=${productId}&quantity=${quantity ?? 1}`, { method: 'POST' })
