@@ -77,7 +77,7 @@
     background: var(--background-primary-green);
 }
 
-.button-add>span {
+.button-add>* {
     position: relative;
     z-index: 20;
 }
@@ -133,6 +133,16 @@
 
 .button-remove:hover {
     box-shadow: 0 0 10px var(--color-secondary-red);
+}
+
+.buy-button-amount-container>input::-webkit-outer-spin-button,
+.buy-button-amount-container>input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.buy-button-amount-container>input[type=number] {
+    -moz-appearance: textfield;
 }
 
 /* STYLES */
