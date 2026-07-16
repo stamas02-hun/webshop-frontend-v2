@@ -1,34 +1,13 @@
 import { ShoppingCart, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import type { Cart, CartItem } from '../types/types.ts'
+import { useEffect, useMemo, useState } from 'react'
+import type { CartItem } from '../types/types.ts'
 import CartService from '../services/cartService.ts'
 import { useAuthStore } from '../stores/authStore.ts'
 import { AnimatePresence, motion } from 'framer-motion'
 import LoadingSpinner from './LoadingSpinner.tsx'
 import { useCartStore } from '../stores/cartStore.ts'
-
-const API_URL=import.meta.env.VITE_API_URL;
-
-function CartItem({ item, userId, setCart }: { item: CartItem, userId: number | null, setCart: (cart: Cart | null) => void }) {
-    const handleRemove = () => {
-        CartService.removeProductFromCart(userId, item.product.id).then((resp) => setCart(resp))
-    }
-
-    return (
-        <div className='grid grid-cols-[100px_1fr_20px] border-b border-b-gray-200'>
-            <div className='w-[100px]'>
-                <img src={`${API_URL}/pictures/?i=${item.product.picturePathsSm[0]}`} alt={`${item.product.name}`} />
-            </div>
-            <div className='p-1 flex flex-col'>
-                <span className='text-gray-200'><span className='font-semibold'>{item.product.brandName}</span> {item.product.name}</span>
-                <span className='text-gray-200'>{item.quantity} x {item.product.discountedPrice ? item.product.discountedPrice : item.product.price}$</span>
-            </div>
-            <div>
-                <span onClick={handleRemove} className='text-gray-200 hover:text-primary-red'><X size={15}/></span>
-            </div>
-        </div>
-    )
-}
+import CartItemComponent from './CartItemComponent.tsx'
+import { useNavigate } from 'react-router-dom'
 
 export default function ShoppingCartSidePanel() {
     const [isOpen, setIsOpen] = useState(false)
@@ -38,9 +17,8 @@ export default function ShoppingCartSidePanel() {
     const loading = useCartStore(state => state.loading)
     const setCart = useCartStore(state => state.setCart)
     const setLoading = useCartStore(state => state.setLoading)
-    const total = cart?.cartItems.reduce((sum, item) => {
-        return sum + (item.product.discountedPrice ?? item.product.price) * item.quantity
-    }, 0) ?? 0
+    const total = useMemo(() => cart?.cartItems.reduce((accumulator, item) => accumulator + (item.product.discountedPrice ?? item.product.price) * item.quantity, 0 ), [cart])
+    const navigate = useNavigate()
 
     useEffect(() => {
         setLoading(true)
@@ -62,7 +40,8 @@ export default function ShoppingCartSidePanel() {
     }
 
     const handlePlaceOrder = () => {
-
+        navigate('/order')
+        setIsOpen(false)
     }
 
     return (
@@ -93,13 +72,13 @@ export default function ShoppingCartSidePanel() {
                                 <span className='text-xl text-gray-200'>Your cart</span>
                                 <button onClick={() => setIsOpen(false)} className='absolute top-1/2 right-0 -translate-1/2 text-gray-200 hover:text-primary-red'><X size={25} /></button>
                             </div>
-                            <div className='h-full border-t border-t-gray-900 border-b border-b-gray-900 overflow-y-scroll'>
+                            <div className='h-full border-t border-t-gray-900 border-b border-b-gray-900 overflow-y-scroll cart-container'>
                                 { loading ? (
                                     <div className='flex h-full justify-center items-center'>
                                         <LoadingSpinner />
                                     </div>
                                 ) : cart ? (
-                                    cart.cartItems.map((item: CartItem) => <CartItem key={item.id} item={item} userId={user ? user.id : null} setCart={setCart} />)
+                                    cart.cartItems.map((item: CartItem) => <CartItemComponent key={item.id} item={item} userId={user ? user.id : null} setCart={setCart} />)
                                 ) : (
                                     <span className='text-gray-200 text-xl text-center'>Failed to load user cart</span>
                                 ) }

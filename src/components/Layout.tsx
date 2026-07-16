@@ -78,7 +78,7 @@ export default function Layout({ ref }: { ref: RefObject<HTMLDivElement | null> 
                 </div>
             </nav>
 
-            <div className='flex-1 flex justify-center py-5'>
+            <div className='flex-1 min-h-0 flex justify-center py-5'>
                 <Outlet context={{ scrollContainerRef: ref }} />
             </div>
 

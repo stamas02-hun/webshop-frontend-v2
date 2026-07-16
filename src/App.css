@@ -154,6 +154,7 @@
     border-radius: 100px;
     text-align: center;
     font-size: 1.2rem;
+    user-select: text;
 }
 
 .form-input:focus {
@@ -174,4 +175,161 @@
 
 .url:hover {
     color: var(--color-secondary-cyan);
+}
+
+/* POST ORDER PAGE */
+@utility post-order-container {
+    @apply flex flex-1 min-h-0 w-full p-6
+}
+
+@utility post-order-form {
+    @apply grid grid-cols-[1fr_400px] h-full min-h-0 w-full overflow-hidden bg-gray-secondary rounded-xl border border-primary-cyan py-10
+}
+
+.post-order-step-content {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary-cyan) transparent;
+}
+
+.post-order-step-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.post-order-step-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.post-order-step-content::-webkit-scrollbar-thumb {
+    background-color: var(--color-primary-cyan);
+    border-radius: 999px;
+}
+
+.post-order-summary {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0 16px;
+}
+
+.post-order-summary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    background: linear-gradient(
+            to bottom,
+            rgba(23, 171, 209, 0),
+            var(--color-primary-cyan) 50%,
+            rgba(23, 171, 209, 0)
+    );
+}
+
+@utility address-card {
+    @apply flex flex-col w-full relative py-5 px-2 hover:bg-[rgba(255,255,255,0.03)] text-white cursor-pointer
+}
+
+.address-card::before,
+.cart-item::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(
+        to right,
+        rgba(23, 171, 209, 0),
+        var(--color-primary-cyan) 50%,
+        rgba(23, 171, 209, 0)
+    );
+}
+
+.address-container>.address-card:nth-child(1)::after,
+.cart-container>.cart-item:nth-child(1)::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(
+            to right,
+            rgba(23, 171, 209, 0),
+            var(--color-primary-cyan) 50%,
+            rgba(23, 171, 209, 0)
+    );
+}
+
+.checkbox-container {
+    display: block;
+    position: relative;
+    padding-left: 35px;
+    margin: 0 auto 16px;
+    width: fit-content;
+    cursor: pointer;
+    font-size: 16px;
+    color: #fff;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+.checkbox-container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkbox {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 25px;
+    width: 25px;
+    border: 2px solid var(--color-primary-cyan);
+    border-radius: 4px;
+    background: transparent;
+}
+
+.checkbox-container:hover input ~ .checkbox {
+    background-color: var(--color-secondary-cyan);
+}
+
+.checkbox-container input:checked ~ .checkbox {
+    background-color: var(--color-primary-cyan);
+}
+
+.checkbox:after {
+    content: '';
+    position: absolute;
+    display: none;
+}
+
+.checkbox-container input:checked ~ .checkbox:after {
+    display: block;
+}
+
+.checkbox-container .checkbox:after {
+    left: 9px;
+    top: 5px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 3px 3px 0;
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+}
+
+.cart-item {
+    position: relative;
+}
+
+.cart-container {
+    overflow-x: hidden;
 }
