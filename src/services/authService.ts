@@ -1,5 +1,5 @@
 import toast from 'react-hot-toast'
-import type { LoginRequest, LoginResponse, RegisterRequest } from '../types/types.ts'
+import type { Address, LoginRequest, LoginResponse, RegisterRequest } from '../types/types.ts'
 import authFetch from '../utils/authFetch.ts'
 
 const API_URL = import.meta.env.VITE_API_URL
@@ -89,10 +89,78 @@ const verify = async (): Promise<LoginResponse | null> => {
     }
 }
 
+const updatePassword = async (oldPw: string, newPw: string): Promise<boolean> => {
+    const storedUser = getStoredUser()
+
+    if (!storedUser) return false
+
+    let result = false
+
+    await authFetch('/auth/edit-password', {
+        method: 'POST',
+        body: JSON.stringify({
+            userId: storedUser.id,
+            oldPassword: oldPw,
+            newPassword: newPw
+        })
+    }).then(() => {
+        toast.success('Password updated successfully')
+        result = true
+    }).catch(() => {
+        toast.error('Failed to update password')
+    })
+
+    return result
+}
+
+const fetchAddresses = async (): Promise<Address[]> => {
+    const storedUser = getStoredUser()
+
+    if (!storedUser) return []
+
+    const response: Response = await authFetch(`/auth/get-addresses?id=${storedUser.id}`)
+
+    if (response.ok) return await response.json()
+
+    throw Error(`Failed to fetch addresses from API`)
+}
+
+const saveAddress = async (address: Address): Promise<Address[]> => {
+    const storedUser = getStoredUser()
+
+    if (!storedUser) return []
+
+    const response: Response = await authFetch('/auth/new-address', {
+        method: 'POST',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify({ ...address, userId: storedUser.id })
+    })
+
+    if (response.ok) return await response.json()
+
+    throw Error(`Failed to save address to API`)
+}
+
+const deleteAddress = async (id: number): Promise<Address[]> => {
+    const storedUser = getStoredUser()
+
+    if (!storedUser) return []
+
+    const response: Response = await authFetch(`/auth/delete-address?userId=${storedUser.id}&addressId=${id}`, { method: 'DELETE' })
+
+    if (response.ok) return await response.json()
+
+    throw Error(`Failed to delete address from API`)
+}
+
 const AuthService = {
     login,
     register,
-    verify
+    verify,
+    updatePassword,
+    fetchAddresses,
+    saveAddress,
+    deleteAddress
 }
 
 export default AuthService

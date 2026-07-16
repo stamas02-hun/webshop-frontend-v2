@@ -96,7 +96,13 @@ export default function MenuDropdown ({ label, items }: DropdownProps): ReactEle
                                             to={item.url}
                                             className={getItemClassName(item.status === 'LOADING', 'block')}
                                             onClick={(event) => {
-                                                if (item.status === 'LOADING') event.preventDefault()
+                                                if (item.status === 'LOADING') {
+                                                    event.preventDefault()
+                                                    return
+                                                }
+
+                                                setOpen(false)
+                                                setOpenSubMenuIndex(-1)
                                             }}
                                         >
                                             {renderTitle(item.title, item.status ?? 'SUCCESS')}

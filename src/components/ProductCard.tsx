@@ -1,11 +1,39 @@
 import type { Product } from '../types/types.ts'
 import { type ReactElement, useState } from 'react'
 import { motion } from 'framer-motion'
+import { useAuthStore } from '../stores/authStore.ts'
+import CartService from '../services/cartService.ts'
+import LoadingSpinner from './LoadingSpinner.tsx'
+import { ArrowRight, Minus, Plus, ShoppingCart } from 'lucide-react'
+import { useCartStore } from '../stores/cartStore.ts'
+import toast from 'react-hot-toast'
 
 const API_URL = import.meta.env.VITE_API_URL
 
 export default function ProductCard ({ product }: { product: Product }): ReactElement {
     const [hover, setHover] = useState<boolean>(false)
+    const [loading, setLoading] = useState<boolean>(false)
+    const [amount, setAmount] = useState<number>(1)
+    const [buttonHover, setButtonHover] = useState<boolean>(false)
+    const user = useAuthStore(state => state.user)
+    const setCart = useCartStore(state => state.setCart)
+
+    const handleAddToCart = () => {
+        if (loading || product.stock === 0) return
+        setLoading(true)
+        CartService.addProductToCart(user ? user.id : null, product.id, amount).then((cart) => {
+            setCart(cart)
+        }).catch((error) => {
+            toast.error((error as Error).message)
+        }).finally(() => {
+            setLoading(false)
+        })
+    }
+
+    const handleChangeAmount = (x: number) => {
+        if (product.stock < x || x < 1 || !x) return
+        setAmount(x)
+    }
 
     return (
         <div key={product.id} className='relative flex flex-col p-4 pb-20 rounded-xl bg-gray-secondary hover:bg-gray-secondary-hover w-[15vw] max-w-[250px]' onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
@@ -22,9 +50,28 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
             <div className='h-px w-full bg-gradient-to-r from-transparent mb-2 via-gray-400/20 to-transparent' />
             <span className='text-white font-bold text-center'>{product.brandName} {product.name}</span>
             <span className='text-white/80 text-xl font-semibold text-center'>{product.price}$</span>
+            <span className='text-white/60 text-sm text-center'>{product.stock} pcs</span>
             <div className='absolute inset-x-4 bottom-4'>
-                <button className='button-add !rounded-md'>
-                    <span>Add to cart</span>
+                <button onMouseEnter={() => setButtonHover(true)} onMouseLeave={() => setButtonHover(false)} onClick={handleAddToCart} className={`button-add flex gap-4 h-[52px] items-center justify-center !rounded-md ${product.stock === 0 && 'button-disabled'}`}>
+                    { loading ? <div className='flex h-7 w-7 items-center justify-center [&_svg]:h-4 [&_svg]:w-4'><LoadingSpinner /></div> : (
+                        <div className='relative flex gap-2'>
+                            <motion.span animate={{ x: buttonHover ? 10 : 0, scale: buttonHover ? 1 : 0.75 }}>
+                                <ArrowRight size={28} />
+                            </motion.span>
+                            <motion.span animate={{ scale: buttonHover ? 1.1 : 1 }}>
+                                <ShoppingCart size={28} />
+                            </motion.span>
+                        </div>
+                    ) }
+                    <div
+                        onMouseEnter={() => setButtonHover(false)} onMouseLeave={() => setButtonHover(true)}
+                        className='buy-button-amount-container flex justify-center items-center hover:bg-black/50 p-2 rounded-xl'
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <span className='hover:text-primary-cyan'><Minus onClick={() => handleChangeAmount(amount - 1)} /></span>
+                        <input className='w-[40px] text-center' type='number' onChange={(e) => handleChangeAmount(parseInt(e.target.value))} value={amount} />
+                        <Plus onClick={() => handleChangeAmount(amount + 1)}/>
+                    </div>
                 </button>
             </div>
         </div>

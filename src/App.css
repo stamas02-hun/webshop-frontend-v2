@@ -13,6 +13,8 @@
     --color-gray-hover: rgb(22, 22, 22);
     --color-gray-secondary: rgb(16, 16, 16);
     --color-gray-secondary-hover: rgb(12, 12, 12);
+    --color-primary-red: rgb(220, 53, 69);
+    --color-secondary-red: rgb(255, 82, 82);
 }
 
 @utility menuitem {
@@ -30,6 +32,40 @@
             hover:[text-shadow:0_0_15px_var(--color-primary-cyan)]
 }
 
+@utility profile-setting-container {
+    @apply  cursor-pointer
+            select-none
+            p-3
+            w-full
+            rounded-md
+            text-xl
+            font-semibold
+            text-gray-200
+            bg-gray-secondary
+            border
+            border-gray-secondary
+            hover:border-primary-cyan
+}
+
+@utility profile-settings-form {
+    @apply  flex
+            flex-col
+            items-center
+            justify-center
+            p-3
+            mx-auto
+            w-[50%]
+            gap-2
+}
+
+@utility profile-settings-form-input {
+    @apply rounded-xl
+    border
+    border-gray-200
+    p-1
+    text-center
+}
+
 /* FONT */
 * {
     font-family: 'Inter', sans-serif;
@@ -41,7 +77,7 @@
     background: var(--background-primary-green);
 }
 
-.button-add>span {
+.button-add>* {
     position: relative;
     z-index: 20;
 }
@@ -60,6 +96,55 @@
     box-shadow: 0 0 10px var(--color-secondary-green);
 }
 
+.button-disabled {
+    cursor: not-allowed;
+    background: gray !important;
+}
+
+.button-disabled:hover {
+    cursor: not-allowed;
+    background: gray !important;
+    box-shadow: none !important;
+}
+
+.button-disabled::before {
+    background: gray !important;
+}
+
+.button-remove {
+    @apply relative mt-4 w-full cursor-pointer overflow-hidden rounded-full p-3 text-xl transition-shadow duration-300 ease-in-out text-white;
+    background: var(--background-primary-red);
+}
+
+.button-remove>span {
+    position: relative;
+    z-index: 20;
+}
+
+.button-remove::before {
+    @apply absolute inset-0 opacity-0 transition-opacity duration-500 ease-in-out;
+    content: '';
+    background: var(--background-secondary-red);
+}
+
+.button-remove:hover::before {
+    @apply opacity-100;
+}
+
+.button-remove:hover {
+    box-shadow: 0 0 10px var(--color-secondary-red);
+}
+
+.buy-button-amount-container>input::-webkit-outer-spin-button,
+.buy-button-amount-container>input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.buy-button-amount-container>input[type=number] {
+    -moz-appearance: textfield;
+}
+
 /* STYLES */
 .form-input {
     width: 100%;
@@ -69,6 +154,7 @@
     border-radius: 100px;
     text-align: center;
     font-size: 1.2rem;
+    user-select: text;
 }
 
 .form-input:focus {
@@ -89,4 +175,166 @@
 
 .url:hover {
     color: var(--color-secondary-cyan);
+}
+
+/* POST ORDER PAGE */
+@utility post-order-container {
+    @apply flex flex-1 min-h-0 w-full p-6
+}
+
+@utility post-order-form {
+    @apply grid grid-cols-[1fr_400px] h-full min-h-0 w-full overflow-hidden bg-gray-secondary rounded-xl border border-primary-cyan py-10
+}
+
+.post-order-step-content,
+.post-order-summary-content {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary-cyan) transparent;
+}
+
+.post-order-step-content::-webkit-scrollbar,
+.post-order-summary-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.post-order-step-content::-webkit-scrollbar-track,
+.post-order-summary-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.post-order-step-content::-webkit-scrollbar-thumb,
+.post-order-summary-content::-webkit-scrollbar-thumb {
+    background-color: var(--color-primary-cyan);
+    border-radius: 999px;
+}
+
+.post-order-summary {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0 16px;
+}
+
+.post-order-summary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    background: linear-gradient(
+            to bottom,
+            rgba(23, 171, 209, 0),
+            var(--color-primary-cyan) 50%,
+            rgba(23, 171, 209, 0)
+    );
+}
+
+@utility address-card {
+    @apply flex flex-col w-full relative py-5 px-2 hover:bg-[rgba(255,255,255,0.03)] text-white cursor-pointer
+}
+
+.address-card::before,
+.cart-item::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(
+        to right,
+        rgba(23, 171, 209, 0),
+        var(--color-primary-cyan) 50%,
+        rgba(23, 171, 209, 0)
+    );
+}
+
+.address-container>.address-card:nth-child(1)::after,
+.cart-container>.cart-item:nth-child(1)::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(
+            to right,
+            rgba(23, 171, 209, 0),
+            var(--color-primary-cyan) 50%,
+            rgba(23, 171, 209, 0)
+    );
+}
+
+.checkbox-container {
+    display: block;
+    position: relative;
+    padding-left: 35px;
+    margin: 0 auto 16px;
+    width: fit-content;
+    cursor: pointer;
+    font-size: 16px;
+    color: #fff;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+.checkbox-container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkbox {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 25px;
+    width: 25px;
+    border: 2px solid var(--color-primary-cyan);
+    border-radius: 4px;
+    background: transparent;
+}
+
+.checkbox-container:hover input ~ .checkbox {
+    background-color: var(--color-secondary-cyan);
+}
+
+.checkbox-container input:checked ~ .checkbox {
+    background-color: var(--color-primary-cyan);
+}
+
+.checkbox:after {
+    content: '';
+    position: absolute;
+    display: none;
+}
+
+.checkbox-container input:checked ~ .checkbox:after {
+    display: block;
+}
+
+.checkbox-container .checkbox:after {
+    left: 9px;
+    top: 5px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 3px 3px 0;
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+}
+
+.cart-item {
+    position: relative;
+}
+
+.cart-container {
+    overflow-x: hidden;
 }
