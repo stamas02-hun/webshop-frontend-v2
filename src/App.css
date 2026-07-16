@@ -186,20 +186,24 @@
     @apply grid grid-cols-[1fr_400px] h-full min-h-0 w-full overflow-hidden bg-gray-secondary rounded-xl border border-primary-cyan py-10
 }
 
-.post-order-step-content {
+.post-order-step-content,
+.post-order-summary-content {
     scrollbar-width: thin;
     scrollbar-color: var(--color-primary-cyan) transparent;
 }
 
-.post-order-step-content::-webkit-scrollbar {
+.post-order-step-content::-webkit-scrollbar,
+.post-order-summary-content::-webkit-scrollbar {
     width: 8px;
 }
 
-.post-order-step-content::-webkit-scrollbar-track {
+.post-order-step-content::-webkit-scrollbar-track,
+.post-order-summary-content::-webkit-scrollbar-track {
     background: transparent;
 }
 
-.post-order-step-content::-webkit-scrollbar-thumb {
+.post-order-step-content::-webkit-scrollbar-thumb,
+.post-order-summary-content::-webkit-scrollbar-thumb {
     background-color: var(--color-primary-cyan);
     border-radius: 999px;
 }
@@ -208,6 +212,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
+    min-height: 0;
     padding: 0 16px;
 }
 

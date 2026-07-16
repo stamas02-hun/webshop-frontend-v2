@@ -310,8 +310,8 @@ export default function PostOrderPage(): ReactElement {
                     )}
                 </div>
                 <div className='post-order-summary'>
-                    <h2 className='text-center text-white text-2xl font-semibold'>Order summary</h2>
-                    <div className='grid grid-cols-2 overflow-y-auto text-white gap-5 py-5'>
+                    <h2 className='shrink-0 text-center text-white text-2xl font-semibold'>Order summary</h2>
+                    <div className='post-order-summary-content grid grid-cols-2 content-start flex-1 min-h-0 overflow-y-auto overflow-x-hidden text-white gap-5 py-5 pr-2'>
                         <span className='text-white/50'>Ordered items</span>
                         <span className='text-right italic'>{numberOfItems} pcs</span>
 
@@ -416,7 +416,7 @@ export default function PostOrderPage(): ReactElement {
                             </>
                         }
                     </div>
-                    <div className='w-fit mx-auto'>
+                    <div className='shrink-0 w-fit mx-auto'>
                         <button id='submit' type='submit' className={`button-add ${!isSubmittable && 'button-disabled'} !px-6 !rounded-md`}>
                             <span className='flex gap-4 items-center'>Post order<Send /></span>
                         </button>
