@@ -236,7 +236,8 @@
 }
 
 .address-card::before,
-.cart-item::before {
+.cart-item::before,
+.order-item-container {
     content: '';
     position: absolute;
     bottom: 0;
@@ -337,4 +338,9 @@
 
 .cart-container {
     overflow-x: hidden;
+}
+
+/* ORDERS PAGE */
+@utility order-card {
+    @apply bg-gray-secondary text-white/80 border border-gray p-2 rounded-md w-full max-w-[600px] hover:border-primary-cyan cursor-pointer
 }

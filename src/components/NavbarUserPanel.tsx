@@ -54,10 +54,10 @@ export default function NavbarUserPanel({ menuStyle }: { menuStyle: string }): R
                                 animate={{ y: 0, scale: 1, opacity: 1 }}
                                 exit={{ y: -10, scale: 0.98, opacity: 0 }}
                                 transition={{ duration: 0.4, ease: 'easeInOut' }}
-                                className='absolute top-full right-0 flex flex-col bg-black/35'
+                                className='absolute top-full right-0 flex flex-col rounded-md bg-gray-secondary'
                             >
                                 <span onClick={() => navigate('/profile')} className={`${menuStyle} text-nowrap text-base`}>Manage profile</span>
-                                <span className={`${menuStyle} text-nowrap text-base`}>My orders</span>
+                                <span onClick={() => navigate('/my-orders')} className={`${menuStyle} text-nowrap text-base`}>My orders</span>
                                 <span className={`${menuStyle} text-nowrap text-base`} onClick={handleLogout}>Log out</span>
                             </motion.div>
                         )}

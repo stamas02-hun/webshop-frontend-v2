@@ -9,6 +9,7 @@ import './App.css'
 import ShopPage from './pages/ShopPage.tsx'
 import ProfilePage from './pages/ProfilePage.tsx'
 import PostOrderPage from './pages/PostOrderPage.tsx'
+import UserOrdersPage from './pages/UserOrdersPage.tsx'
 
 function App() {
     const [topOffset, setTopOffset] = useState(64)
@@ -39,6 +40,7 @@ function App() {
                         <Route path='products' element={<ShopPage />} />
                         <Route path='profile' element={<ProfilePage />} />
                         <Route path='order' element={<PostOrderPage />} />
+                        <Route path='my-orders' element={<UserOrdersPage />} />
                     </Route>
                 </Routes>
             </BrowserRouter>

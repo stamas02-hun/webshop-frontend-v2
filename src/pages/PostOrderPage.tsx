@@ -1,11 +1,12 @@
-import { type Dispatch, type ReactElement, type SetStateAction, useEffect, useMemo, useState } from 'react'
+import { type Dispatch, type ReactElement, type SetStateAction, type SubmitEvent, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../stores/authStore.ts'
 import { useCartStore } from '../stores/cartStore.ts'
-import type { Address, Cart, CartItem, LoginResponse } from '../types/types.ts'
+import type {Address, Cart, CartItem, LoginResponse, OrderItem} from '../types/types.ts'
 import CartItemComponent from '../components/CartItemComponent.tsx'
-import cartService from '../services/cartService.ts'
-import authService from '../services/authService.ts'
+import AuthService from '../services/authService.ts'
+import CartService from '../services/cartService.ts'
+import OrderService from '../services/orderService.ts'
 import { Circle, CirclePlus, List, LucideCheckCircle, NotebookPen, Send } from 'lucide-react'
 import AddressForm from '../components/AddressForm.tsx'
 import { toast } from 'react-hot-toast'
@@ -149,10 +150,8 @@ export default function PostOrderPage(): ReactElement {
 
     useEffect(() => {
         if (!user) return
-        authService.fetchAddresses().then(addresses => setAddresses(addresses))
+        AuthService.fetchAddresses().then(addresses => setAddresses(addresses))
     }, [user])
-
-    useEffect(() => console.log(isSubmittable), [isSubmittable])
 
     const handleNext = () => {
         const newErrors: Map<string, string> = new Map()
@@ -219,9 +218,39 @@ export default function PostOrderPage(): ReactElement {
         } : emptyAddressForm)
     }
 
+    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault()
+
+        const orderItems: OrderItem[] = cart!.cartItems.map((item) => {
+            return { productId: item.product.id, quantity: item.quantity }
+        })
+
+        OrderService.createOrder({
+            orderedItems: orderItems,
+            userId: user!.id,
+            customerEmail: customerForm.email,
+            customerName: customerForm.name,
+            customerPhoneNumber: customerForm.phone,
+            addressPostalCode: addressForm.postalCode,
+            addressCounty: addressForm.county,
+            addressCity: addressForm.city,
+            addressStreet: addressForm.city,
+            addressHouseNumber: addressForm.houseNumber,
+            additionalInfo: addressForm.additionalInfo
+        }).then(resp => {
+            if (!user) CartService.clearCart(null).then(resp => setCart(resp))
+            else setCart(resp.cartDto)
+            toast.success(`Order #${resp.orderResponse.orderId} posted successfully`)
+            navigate('/my-orders')
+        }).catch(e => {
+            toast.error((e as Error).message ?? 'Unknown error while posting order')
+            navigate('/products')
+        })
+    }
+
     return (
         <div className='post-order-container'>
-            <form className='post-order-form'>
+            <form className='post-order-form' onSubmit={handleSubmit}>
                 <div className='flex flex-col mx-auto w-full h-full min-h-0'>
                     { step === 1  ? (
                         <FormStep
