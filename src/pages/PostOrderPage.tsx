@@ -241,7 +241,7 @@ export default function PostOrderPage(): ReactElement {
             if (!user) CartService.clearCart(null).then(resp => setCart(resp))
             else setCart(resp.cartDto)
             toast.success(`Order #${resp.orderResponse.orderId} posted successfully`)
-            navigate('/my-orders')
+            navigate(`/my-orders?order=${resp.orderResponse.orderId}`)
         }).catch(e => {
             toast.error((e as Error).message ?? 'Unknown error while posting order')
             navigate('/products')

@@ -1,5 +1,6 @@
 import {type ReactElement, useEffect, useMemo, useState} from 'react'
 import { toast } from 'react-hot-toast'
+import { useSearchParams } from 'react-router-dom'
 import { useAuthStore } from '../stores/authStore.ts'
 import OrderService from '../services/orderService.ts'
 import ShopService from '../services/shopService.ts'
@@ -13,11 +14,20 @@ export default function UserOrders (): ReactElement {
     const [orders, setOrders] = useState<OrderDTO[] | null>(null)
     const [products, setProducts] = useState<Product[] | null>(null)
     const [loading, setLoading] = useState(true)
-    const [details, setDetails] = useState<OrderDTO | null>(null)
+    const [searchParams, setSearchParams] = useSearchParams()
     const user: LoginResponse | null = useAuthStore(state => state.user)
     const userId = user?.id
 
     const productMap: Map<number, Product> = useMemo(() => new Map(products && products.map(p => [p.id, p])), [products])
+    const details: OrderDTO | null = useMemo(() => {
+        const orderParam = searchParams.get('order')
+        if (!orders || !orderParam) return null
+
+        const orderId = Number(orderParam)
+        return Number.isInteger(orderId)
+            ? orders.find(order => order.orderId === orderId) ?? null
+            : null
+    }, [orders, searchParams])
 
     useEffect(() => {
         ShopService.fetchProductList()
@@ -50,6 +60,22 @@ export default function UserOrders (): ReactElement {
         }
     }, [userId])
 
+    const openDetails = (order: OrderDTO) => {
+        setSearchParams((params) => {
+            const nextParams = new URLSearchParams(params)
+            nextParams.set('order', order.orderId.toString())
+            return nextParams
+        })
+    }
+
+    const closeDetails = () => {
+        setSearchParams((params) => {
+            const nextParams = new URLSearchParams(params)
+            nextParams.delete('order')
+            return nextParams
+        })
+    }
+
 
 
     return (
@@ -65,7 +91,7 @@ export default function UserOrders (): ReactElement {
             ) : orders.length === 0 ? (
                 <span className='text-white/80'>You have no past orders</span>
             ) : orders && orders.map((o: OrderDTO) =>
-                <div key={o.orderId} className='order-card' onClick={() => setDetails(o)}>
+                <div key={o.orderId} className='order-card' onClick={() => openDetails(o)}>
                     <div className='flex justify-between items-center'>
                         <span className='text-white/60'>#{o.orderId}</span>
                         <span className={`${ORDER_STATUS_COLORS[o.state]} text-xs py-1 px-2 rounded-full border ${ORDER_STATUS_BG[o.state]}`}>{o.state.replaceAll('_', ' ')}</span>
@@ -85,7 +111,7 @@ export default function UserOrders (): ReactElement {
                 </div>
             )}
 
-            { details && <OrderDetails order={details} products={productMap} close={() => setDetails(null)} /> }
+            { details && <OrderDetails order={details} products={productMap} close={closeDetails} /> }
         </div>
     )
 }
