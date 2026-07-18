@@ -236,7 +236,7 @@ export default function PostOrderPage(): ReactElement {
             addressCity: addressForm.city,
             addressStreet: addressForm.city,
             addressHouseNumber: addressForm.houseNumber,
-            additionalInfo: addressForm.additionalInfo
+            additionalInfo: addressForm.additionalInfo ?? ''
         }).then(resp => {
             if (!user) CartService.clearCart(null).then(resp => setCart(resp))
             else setCart(resp.cartDto)

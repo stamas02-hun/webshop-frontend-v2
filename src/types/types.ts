@@ -196,7 +196,18 @@ export type OrderDTO = {
     totalPrice: number
     state: string
     items: OrderedItem[]
-
+    createdAt: Date
+    paidAt: Date | null
+    completedAt: Date | null
+    customerEmail: string
+    customerName: string
+    customerPhoneNumber: string
+    addressPostalCode: string
+    addressCounty: string
+    addressCity: string
+    addressStreet: string
+    addressHouseNumber: string
+    additionalInfo: string
 }
 
 /*

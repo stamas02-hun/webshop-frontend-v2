@@ -187,23 +187,27 @@
 }
 
 .post-order-step-content,
-.post-order-summary-content {
+.post-order-summary-content,
+.order-items-container {
     scrollbar-width: thin;
     scrollbar-color: var(--color-primary-cyan) transparent;
 }
 
 .post-order-step-content::-webkit-scrollbar,
-.post-order-summary-content::-webkit-scrollbar {
+.post-order-summary-content::-webkit-scrollbar,
+.order-items-container::-webkit-scrollbar {
     width: 8px;
 }
 
 .post-order-step-content::-webkit-scrollbar-track,
-.post-order-summary-content::-webkit-scrollbar-track {
+.post-order-summary-content::-webkit-scrollbar-track,
+.order-items-container::-webkit-scrollbar-track {
     background: transparent;
 }
 
 .post-order-step-content::-webkit-scrollbar-thumb,
-.post-order-summary-content::-webkit-scrollbar-thumb {
+.post-order-summary-content::-webkit-scrollbar-thumb,
+.order-items-container::-webkit-scrollbar-thumb {
     background-color: var(--color-primary-cyan);
     border-radius: 999px;
 }
@@ -237,7 +241,8 @@
 
 .address-card::before,
 .cart-item::before,
-.order-item-container {
+.order-item-container,
+.order-card-header::before {
     content: '';
     position: absolute;
     bottom: 0;
@@ -342,5 +347,5 @@
 
 /* ORDERS PAGE */
 @utility order-card {
-    @apply bg-gray-secondary text-white/80 border border-gray p-2 rounded-md w-full max-w-[600px] hover:border-primary-cyan cursor-pointer
+    @apply bg-gray-secondary text-white/80 border border-gray p-2 my-2 rounded-md w-full max-w-[600px] hover:border-primary-cyan cursor-pointer
 }

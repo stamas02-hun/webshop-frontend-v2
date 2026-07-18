@@ -1,36 +1,29 @@
 import {type ReactElement, useEffect, useMemo, useState} from 'react'
 import { toast } from 'react-hot-toast'
-import LoadingSpinner from '../components/LoadingSpinner.tsx'
-import type { LoginResponse, OrderDTO, Product  } from '../types/types.ts'
+import { useAuthStore } from '../stores/authStore.ts'
 import OrderService from '../services/orderService.ts'
 import ShopService from '../services/shopService.ts'
-import { useAuthStore } from '../stores/authStore.ts'
-
-const API_URL = import.meta.env.VITE_API_URL
-
-const ORDER_STATUS_COLORS: Record<string, string> = {
-    AWAITING_PAYMENT: 'text-[#e88f13]',
-    PAID: 'text-[#28bf0d]',
-    CANCELLED: 'text-[#e30b0b]',
-    EXPIRED: 'text-[#e30b0b]',
-    SHIPPED: 'text-[#28bf0d]'
-}
+import LoadingSpinner from '../components/LoadingSpinner.tsx'
+import OrderDetails from '../components/OrderDetails.tsx'
+import OrderProductRow from '../components/OrderProductRow.tsx'
+import { ORDER_STATUS_BG, ORDER_STATUS_COLORS } from '../lib/orderStatusColors.ts'
+import type { LoginResponse, OrderDTO, Product  } from '../types/types.ts'
 
 export default function UserOrders (): ReactElement {
     const [orders, setOrders] = useState<OrderDTO[] | null>(null)
     const [products, setProducts] = useState<Product[] | null>(null)
     const [loading, setLoading] = useState(true)
+    const [details, setDetails] = useState<OrderDTO | null>(null)
     const user: LoginResponse | null = useAuthStore(state => state.user)
     const userId = user?.id
 
-    const productMap: Map<number, Product> = useMemo(() => new Map(products?.map(p => [p.id, p])), [products])
+    const productMap: Map<number, Product> = useMemo(() => new Map(products && products.map(p => [p.id, p])), [products])
 
     useEffect(() => {
         ShopService.fetchProductList()
             .then(resp => setProducts(resp))
             .catch(e => {
                 toast.error((e as Error).message ?? 'Unknown error while fetching products')
-
             })
     }, []);
 
@@ -71,38 +64,28 @@ export default function UserOrders (): ReactElement {
                 <span className='text-primary-red'>Failed to load order history</span>
             ) : orders.length === 0 ? (
                 <span className='text-white/80'>You have no past orders</span>
-            ) : orders.map((o: OrderDTO) =>
-                <>
-                    <div className='order-card'>
-                        <div className='flex justify-between items-center'>
-                            <span className='text-white/60'>#{o.orderId}</span>
-                            <span className={`${ORDER_STATUS_COLORS[o.state]} text-sm`}>{o.state.replaceAll('_', ' ')}</span>
-                        </div>
-                        { o.items.map((item) => {
-                                const product = productMap.get(item.productId)!
-
-                                return (
-                                    <div className='grid grid-cols-[100px_1fr] gap-4'>
-                                        <img
-                                            src={`${API_URL}/pictures/?i=${product.picturePathsSm[0]}`}
-                                            alt='Product picture'/>
-
-                                        <div className='flex justify-between items-center'>
-                                            <div className=''>
-                                                <p><span className='font-semibold'>{product.brandName}</span> {product.name}</p>
-                                                <p>{item.quantity} pcs</p>
-                                            </div>
-                                            <span>{item.price * item.quantity}$</span>
-                                        </div>
-                                    </div>
-                                )
-                        })}
-                        <div className='w-full order-price-container'>
-                            <p className='text-right font-semibold'>{o.totalPrice}$</p>
-                        </div>
+            ) : orders && orders.map((o: OrderDTO) =>
+                <div key={o.orderId} className='order-card' onClick={() => setDetails(o)}>
+                    <div className='flex justify-between items-center'>
+                        <span className='text-white/60'>#{o.orderId}</span>
+                        <span className={`${ORDER_STATUS_COLORS[o.state]} text-xs py-1 px-2 rounded-full border ${ORDER_STATUS_BG[o.state]}`}>{o.state.replaceAll('_', ' ')}</span>
                     </div>
-                </>
+                    <div className='order-items-container min-h-0 max-h-[25dvh] overflow-y-auto'>
+                        { products && o.items.map((item) => {
+                            const product = productMap.get(item.productId)!
+
+                            return (
+                                <OrderProductRow key={product.id} product={product} quantity={item.quantity} price={item.price} />
+                            )
+                        })}
+                    </div>
+                    <div className='w-full pt-1 order-price-container'>
+                        <p className='text-right text-white/30'>Total: <span className='font-semibold text-white/80'>{o.totalPrice}$</span></p>
+                    </div>
+                </div>
             )}
+
+            { details && <OrderDetails order={details} products={productMap} close={() => setDetails(null)} /> }
         </div>
     )
 }
