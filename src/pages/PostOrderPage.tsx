@@ -2,7 +2,8 @@ import { type Dispatch, type ReactElement, type SetStateAction, type SubmitEvent
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../stores/authStore.ts'
 import { useCartStore } from '../stores/cartStore.ts'
-import type {Address, Cart, CartItem, LoginResponse, OrderItem} from '../types/types.ts'
+import ShopService from '../services/shopService.ts'
+import type { Address, Cart, CartItem, LoginResponse, OrderDTO, OrderItem } from '../types/types.ts'
 import CartItemComponent from '../components/CartItemComponent.tsx'
 import AuthService from '../services/authService.ts'
 import CartService from '../services/cartService.ts'
@@ -10,6 +11,7 @@ import OrderService from '../services/orderService.ts'
 import { Circle, CirclePlus, List, LucideCheckCircle, NotebookPen, Send } from 'lucide-react'
 import AddressForm from '../components/AddressForm.tsx'
 import { toast } from 'react-hot-toast'
+import OrderDetails from "../components/OrderDetails.tsx";
 
 type AddressForm = {
     county: string
@@ -136,6 +138,7 @@ export default function PostOrderPage(): ReactElement {
     const [manualAddressInput, setManualAddressInput] = useState<boolean>(false)
     const [errors, setErrors] = useState<Map<string, string>>(new Map())
     const [customerForm, setCustomerForm] = useState<CustomerForm>({ name: '', email: '', phone: '' })
+    const [orderDetail, setOrderDetail] = useState<ReactElement | null>(null)
     const user: LoginResponse | null = useAuthStore(state => state.user)
     const cart: Cart | null = useCartStore(state => state.cart)
     const setCart: (cart: Cart | null) => void = useCartStore(state => state.setCart)
@@ -227,7 +230,7 @@ export default function PostOrderPage(): ReactElement {
 
         OrderService.createOrder({
             orderedItems: orderItems,
-            userId: user!.id,
+            userId: user?.id ?? null,
             customerEmail: customerForm.email,
             customerName: customerForm.name,
             customerPhoneNumber: customerForm.phone,
@@ -238,10 +241,21 @@ export default function PostOrderPage(): ReactElement {
             addressHouseNumber: addressForm.houseNumber,
             additionalInfo: addressForm.additionalInfo ?? ''
         }).then(resp => {
-            if (!user) CartService.clearCart(null).then(resp => setCart(resp))
-            else setCart(resp.cartDto)
             toast.success(`Order #${resp.orderResponse.orderId} posted successfully`)
-            navigate(`/my-orders?order=${resp.orderResponse.orderId}`)
+            if (user) {
+                setCart(resp.cartDto)
+                navigate(`/my-orders?order=${resp.orderResponse.orderId}`)
+            }
+            else {
+                CartService.clearCart(null).then(resp => setCart(resp))
+                ShopService.fetchProductList().then(products => {
+                    const productMap = new Map(products.map(p => [p.id, p]))
+
+                    setOrderDetail(<OrderDetails order={resp.orderResponse as OrderDTO} products={productMap} close={() => navigate('/products')}/>)
+                })
+            }
+
+
         }).catch(e => {
             toast.error((e as Error).message ?? 'Unknown error while posting order')
             navigate('/products')
@@ -318,7 +332,7 @@ export default function PostOrderPage(): ReactElement {
                             nextAction={handleNext} nextTitle='Continue'
                             contentStyle='max-w-[800px]'
                         />
-                    ) : (
+                    ) : step === 4 && (
                         <FormStep
                             title='Customer details'
                             content={
@@ -337,6 +351,9 @@ export default function PostOrderPage(): ReactElement {
                             contentStyle='max-w-[800px]'
                         />
                     )}
+                    {
+
+                    }
                 </div>
                 <div className='post-order-summary'>
                     <h2 className='shrink-0 text-center text-white text-2xl font-semibold'>Order summary</h2>
@@ -454,6 +471,7 @@ export default function PostOrderPage(): ReactElement {
             </form>
 
             { showAddressForm && <AddressForm setOpen={setShowAddressForm} setAddresses={setAddresses} /> }
+            { orderDetail && orderDetail }
         </div>
     )
 }
