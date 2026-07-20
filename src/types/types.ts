@@ -210,68 +210,7 @@ export type OrderDTO = {
     additionalInfo: string
 }
 
-/*
-* {
-  "orderResponse": {
-    "orderId": 0,
-    "totalPrice": 0,
-    "state": "AWAITING_PAYMENT",
-    "items": [
-      {
-        "productId": 0,
-        "quantity": 0,
-        "price": 0
-      }
-    ],
-    "createdAt": "2026-07-16T20:52:11.749Z",
-    "paidAt": "2026-07-16T20:52:11.749Z",
-    "completedAt": "2026-07-16T20:52:11.749Z",
-    "customerEmail": "string",
-    "customerName": "string",
-    "customerPhoneNumber": "string",
-    "addressPostalCode": "string",
-    "addressCounty": "string",
-    "addressCity": "string",
-    "addressStreet": "string",
-    "addressHouseNumber": "string",
-    "additionalInfo": "string"
-  },
-  "cartDto": {
-    "id": 0,
-    "userId": 0,
-    "cartItems": [
-      {
-        "id": 0,
-        "product": {
-          "id": 0,
-          "categoryId": 0,
-          "categoryName": "string",
-          "brandId": 0,
-          "brandName": "string",
-          "brandPicturePath": "string",
-          "name": "string",
-          "description": "string",
-          "picturePaths": [
-            "string"
-          ],
-          "picturePathsSm": [
-            "string"
-          ],
-          "picturePathsMd": [
-            "string"
-          ],
-          "price": 0,
-          "discount": 0.1,
-          "discountedPrice": 0,
-          "stock": 0,
-          "featured": true
-        },
-        "quantity": 0
-      }
-    ]
-  }
-}
-* */
+export type OrderState = 'AWAITING_PAYMENT' | 'PAID' | 'CANCELLED' | 'SHIPPED' | 'EXPIRED'
 
 /* MISC */
 export type LoadState = 'LOADING' | 'SUCCESS' | 'FAILED'

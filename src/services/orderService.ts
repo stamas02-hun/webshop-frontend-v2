@@ -1,4 +1,4 @@
-import type { CreateOrderDTO, OrderDTO, OrderResponseDTO } from '../types/types.ts'
+import type { CreateOrderDTO, OrderDTO, OrderResponseDTO, OrderState } from '../types/types.ts'
 import authFetch from '../utils/authFetch.ts'
 
 const createOrder = async (dto: CreateOrderDTO): Promise<OrderResponseDTO> => {
@@ -22,9 +22,27 @@ const fetchUserOrders = async (userId: number): Promise<OrderDTO[]> => {
 
 }
 
+const fetchOrdersByState = async (state: OrderState): Promise<OrderDTO[]> => {
+    const response: Response = await authFetch(`/orders/view-orders?s=${state}`)
+
+    if (!response.ok) throw new Error(await response.text())
+
+    return await response.json()
+}
+
+const postOrder = async (orderId: number): Promise<OrderDTO[]> => {
+    const response: Response = await authFetch(`/orders/post?id=${orderId}`, { method: 'PUT' })
+
+    if (!response.ok) throw new Error(await response.text())
+
+    return await response.json()
+}
+
 const OrderService = {
     createOrder,
-    fetchUserOrders
+    fetchUserOrders,
+    fetchOrdersByState,
+    postOrder
 }
 
 export default OrderService

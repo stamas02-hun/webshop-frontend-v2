@@ -1,4 +1,5 @@
 import type { Product } from '../types/types.ts'
+import formatPrice from '../utils/formatPrice'
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -12,7 +13,7 @@ export default function OrderProductRow({ product, quantity, price }: { product:
                     <p><span className='font-semibold'>{product.brandName}</span> {product.name}</p>
                     <p>{quantity} pcs</p>
                 </div>
-                <span className='px-1 font-semibold'>{price * quantity}$</span>
+                <span className='px-1 font-semibold text-nowrap'>{formatPrice(price)}</span>
             </div>
         </div>
     )

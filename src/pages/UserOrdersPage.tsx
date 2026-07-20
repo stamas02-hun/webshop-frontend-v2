@@ -6,8 +6,7 @@ import OrderService from '../services/orderService.ts'
 import ShopService from '../services/shopService.ts'
 import LoadingSpinner from '../components/LoadingSpinner.tsx'
 import OrderDetails from '../components/OrderDetails.tsx'
-import OrderProductRow from '../components/OrderProductRow.tsx'
-import { ORDER_STATUS_BG, ORDER_STATUS_COLORS } from '../lib/orderStatusColors.ts'
+import OrderCard from '../components/OrderCard.tsx'
 import type { LoginResponse, OrderDTO, Product  } from '../types/types.ts'
 
 export default function UserOrders (): ReactElement {
@@ -91,24 +90,7 @@ export default function UserOrders (): ReactElement {
             ) : orders.length === 0 ? (
                 <span className='text-white/80'>You have no past orders</span>
             ) : orders && orders.map((o: OrderDTO) =>
-                <div key={o.orderId} className='order-card' onClick={() => openDetails(o)}>
-                    <div className='flex justify-between items-center'>
-                        <span className='text-white/60'>#{o.orderId}</span>
-                        <span className={`${ORDER_STATUS_COLORS[o.state]} text-xs py-1 px-2 rounded-full border ${ORDER_STATUS_BG[o.state]}`}>{o.state.replaceAll('_', ' ')}</span>
-                    </div>
-                    <div className='order-items-container min-h-0 max-h-[25dvh] overflow-y-auto'>
-                        { products && o.items.map((item) => {
-                            const product = productMap.get(item.productId)!
-
-                            return (
-                                <OrderProductRow key={product.id} product={product} quantity={item.quantity} price={item.price} />
-                            )
-                        })}
-                    </div>
-                    <div className='w-full pt-1 order-price-container'>
-                        <p className='text-right text-white/30'>Total: <span className='font-semibold text-white/80'>{o.totalPrice}$</span></p>
-                    </div>
-                </div>
+                <OrderCard key={o.orderId} order={o} openDetails={openDetails} productMap={productMap} />
             )}
 
             { details && <OrderDetails order={details} products={productMap} close={closeDetails} /> }

@@ -67,7 +67,7 @@ export default function Layout({ ref }: { ref: RefObject<HTMLDivElement | null> 
                                 { title: 'Dashboard', url: '' },
                                 { title: 'Manage products', url: '' },
                                 { title: 'Manage discounts', url: '' },
-                                { title: 'Manage orders', url: '' }
+                                { title: 'Manage orders', url: '/manage-orders?state=PAID' }
                             ]}
                         /> }
                     </div>
