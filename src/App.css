@@ -349,3 +349,21 @@
 @utility order-card {
     @apply bg-gray-secondary text-white/80 border border-gray p-2 my-2 rounded-md w-full max-w-[600px] hover:border-primary-cyan cursor-pointer
 }
+
+/* MANAGE PRODUCTS PAGE */
+@utility menu-tile {
+    @apply flex flex-col cursor-pointer text-white/80 items-center justify-center gap-6 py-12 border-2 border-white/20 rounded-md hover:border-primary-cyan/20 hover:bg-primary-cyan/5
+}
+
+.product-table tr {
+    @apply border border-primary-cyan/20
+}
+
+.product-table>thead>tr {
+    border: none;
+}
+
+.product-table tr,
+.product-table td {
+    padding: 0 6px;
+}
