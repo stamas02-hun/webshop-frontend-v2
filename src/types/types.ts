@@ -144,42 +144,73 @@ export type Cart = {
     cartItems: CartItem[]
 }
 
-/*
-* {
-  "id": 0,
-  "userId": 0,
-  "cartItems": [
-    {
-      "id": 0,
-      "product": {
-        "id": 0,
-        "categoryId": 0,
-        "categoryName": "string",
-        "brandId": 0,
-        "brandName": "string",
-        "brandPicturePath": "string",
-        "name": "string",
-        "description": "string",
-        "picturePaths": [
-          "string"
-        ],
-        "picturePathsSm": [
-          "string"
-        ],
-        "picturePathsMd": [
-          "string"
-        ],
-        "price": 0,
-        "discount": 0.1,
-        "discountedPrice": 0,
-        "stock": 0,
-        "featured": true
-      },
-      "quantity": 0
-    }
-  ]
+/* ORDER */
+export type OrderItem = {
+    productId: number
+    quantity: number
 }
-* */
+
+export type CreateOrderDTO = {
+    orderedItems: OrderItem[]
+    userId: number | null
+    customerEmail: string
+    customerName: string
+    customerPhoneNumber: string
+    addressPostalCode: string
+    addressCounty: string
+    addressCity: string
+    addressStreet: string
+    addressHouseNumber: string
+    additionalInfo: string
+}
+
+export type OrderedItem = {
+    productId: number
+    quantity: number
+    price: number
+}
+
+export type OrderDTO = {
+    orderId: number
+    totalPrice: number
+    state: OrderState
+    items: OrderedItem[]
+    createdAt: Date
+    paidAt: Date | null
+    completedAt: Date | null
+    customerEmail: string
+    customerName: string
+    customerPhoneNumber: string
+    addressPostalCode: string
+    addressCounty: string
+    addressCity: string
+    addressStreet: string
+    addressHouseNumber: string
+    additionalInfo: string
+}
+
+export type OrderState = 'AWAITING_PAYMENT' | 'PAID' | 'CANCELLED' | 'SHIPPED' | 'EXPIRED'
+
+export type OrderResponseDTO = {
+    orderResponse: Omit<OrderDTO, 'state'> & { state?: OrderState }
+    cartDto: Cart
+}
+
+/* PAYMENT */
+export type PaymentStatus = 'PENDING' | 'SUCCESSFUL' | 'FAILED' | null
+
+export type PaymentIntentDTO = {
+    orderId: number
+    clientSecret: string
+    amount: number
+    currency: string
+}
+
+export type OrderPaymentStatusDTO = {
+    orderId: number
+    orderState: OrderState
+    paymentStatus: PaymentStatus
+}
 
 /* MISC */
 export type LoadState = 'LOADING' | 'SUCCESS' | 'FAILED'

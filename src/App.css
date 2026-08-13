@@ -186,24 +186,28 @@
     @apply grid grid-cols-[1fr_400px] h-full min-h-0 w-full overflow-hidden bg-gray-secondary rounded-xl border border-primary-cyan py-10
 }
 
-.post-order-step-content,
-.post-order-summary-content {
+/*.post-order-step-content,
+.post-order-summary-content,
+.order-items-container*/* {
     scrollbar-width: thin;
     scrollbar-color: var(--color-primary-cyan) transparent;
 }
 
-.post-order-step-content::-webkit-scrollbar,
-.post-order-summary-content::-webkit-scrollbar {
+/*.post-order-step-content::-webkit-scrollbar,
+.post-order-summary-content::-webkit-scrollbar,
+.order-items-container::-webkit-scrollbar*/*::-webkit-scrollbar {
     width: 8px;
 }
 
-.post-order-step-content::-webkit-scrollbar-track,
-.post-order-summary-content::-webkit-scrollbar-track {
+/*.post-order-step-content::-webkit-scrollbar-track,
+.post-order-summary-content::-webkit-scrollbar-track,
+.order-items-container*/*::-webkit-scrollbar-track {
     background: transparent;
 }
 
-.post-order-step-content::-webkit-scrollbar-thumb,
-.post-order-summary-content::-webkit-scrollbar-thumb {
+/*.post-order-step-content::-webkit-scrollbar-thumb,
+.post-order-summary-content::-webkit-scrollbar-thumb,
+.order-items-container*/*::-webkit-scrollbar-thumb {
     background-color: var(--color-primary-cyan);
     border-radius: 999px;
 }
@@ -236,7 +240,9 @@
 }
 
 .address-card::before,
-.cart-item::before {
+.cart-item::before,
+.order-item-container,
+.order-card-header::before {
     content: '';
     position: absolute;
     bottom: 0;
@@ -337,4 +343,27 @@
 
 .cart-container {
     overflow-x: hidden;
+}
+
+/* ORDERS PAGE */
+@utility order-card {
+    @apply bg-gray-secondary text-white/80 border border-gray p-2 my-2 rounded-md w-full max-w-[600px] hover:border-primary-cyan cursor-pointer
+}
+
+/* MANAGE PRODUCTS PAGE */
+@utility menu-tile {
+    @apply flex flex-col cursor-pointer text-white/80 items-center justify-center gap-6 py-12 border-2 border-white/20 rounded-md hover:border-primary-cyan/20 hover:bg-primary-cyan/5
+}
+
+.product-table tr {
+    @apply border border-primary-cyan/20
+}
+
+.product-table>thead>tr {
+    border: none;
+}
+
+.product-table tr,
+.product-table td {
+    padding: 0 6px;
 }

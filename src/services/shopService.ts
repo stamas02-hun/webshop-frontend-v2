@@ -42,11 +42,22 @@ const fetchProduct = async (id: number): Promise<Product> => {
     throw Error('Unable to fetch product from API')
 }
 
+const fetchProductList = async (): Promise<Product[]> => {
+    const response: Response = await fetch(API_URL + '/shop/all')
+
+    if (response.ok) {
+        return await response.json()
+    }
+
+    throw Error('Unable to fetch products from API')
+}
+
 const ShopService = {
     fetchBrands,
     fetchCategories,
     fetchProductPage,
     fetchProduct,
+    fetchProductList
 }
 
 export default ShopService
