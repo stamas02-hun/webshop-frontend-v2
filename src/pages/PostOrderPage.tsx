@@ -250,8 +250,9 @@ export default function PostOrderPage(): ReactElement {
                 CartService.clearCart(null).then(resp => setCart(resp))
                 ShopService.fetchProductList().then(products => {
                     const productMap = new Map(products.map(p => [p.id, p]))
+                    const order: OrderDTO = { ...resp.orderResponse, state: resp.orderResponse.state ?? 'AWAITING_PAYMENT' }
 
-                    setOrderDetail(<OrderDetails order={resp.orderResponse as OrderDTO} products={productMap} close={() => navigate('/products')}/>)
+                    setOrderDetail(<OrderDetails order={order} products={productMap} close={() => navigate('/products')}/>)
                 })
             }
 

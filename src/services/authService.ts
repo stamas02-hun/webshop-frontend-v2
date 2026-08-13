@@ -76,7 +76,7 @@ const verify = async (): Promise<LoginResponse | null> => {
 
     if (response.ok) {
         const user: LoginResponse = await response.json()
-        user.token = storedUser.token
+        user.token = getStoredUser()?.token ?? storedUser.token
 
         localStorage.setItem('user', JSON.stringify(user))
         toast('Welcome back!')

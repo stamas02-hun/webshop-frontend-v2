@@ -1,16 +1,30 @@
 import authFetch from '../utils/authFetch.ts'
-import type { OrderDTO } from '../types/types.ts'
+import type { OrderPaymentStatusDTO, PaymentIntentDTO } from '../types/types.ts'
 
-const pay = async (orderId: number): Promise<OrderDTO> => {
-    const response: Response = await authFetch(`/orders/${orderId}/pay`, { method: 'POST' })
+const getErrorMessage = async (response: Response, fallback: string): Promise<string> => {
+    const message = await response.text()
+    return message || fallback
+}
 
-    if (!response.ok) throw new Error('Payment failed')
+const createOrRetrieveIntent = async (orderId: number, signal?: AbortSignal): Promise<PaymentIntentDTO> => {
+    const response = await authFetch(`/payments/orders/${orderId}/intent`, { method: 'POST', signal })
+
+    if (!response.ok) throw new Error(await getErrorMessage(response, 'Could not initialize payment'))
+
+    return await response.json()
+}
+
+const fetchStatus = async (orderId: number, signal?: AbortSignal): Promise<OrderPaymentStatusDTO> => {
+    const response = await authFetch(`/payments/orders/${orderId}/status`, { signal })
+
+    if (!response.ok) throw new Error(await getErrorMessage(response, 'Could not check payment status'))
 
     return await response.json()
 }
 
 const PaymentService = {
-    pay
+    createOrRetrieveIntent,
+    fetchStatus
 }
 
 export default PaymentService

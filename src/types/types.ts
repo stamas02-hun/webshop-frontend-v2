@@ -170,31 +170,10 @@ export type OrderedItem = {
     price: number
 }
 
-export type OrderResponseDTO = {
-    orderResponse: {
-        orderId: number
-        totalPrice: number
-        items: OrderedItem[]
-        createdAt: Date
-        paidAt: Date | null
-        completedAt: Date | null
-        customerEmail: string
-        customerName: string
-        customerPhoneNumber: string
-        addressPostalCode: string
-        addressCounty: string
-        addressCity: string
-        addressStreet: string
-        addressHouseNumber: string
-        additionalInfo: string
-    }
-    cartDto: Cart
-}
-
 export type OrderDTO = {
     orderId: number
     totalPrice: number
-    state: string
+    state: OrderState
     items: OrderedItem[]
     createdAt: Date
     paidAt: Date | null
@@ -211,6 +190,27 @@ export type OrderDTO = {
 }
 
 export type OrderState = 'AWAITING_PAYMENT' | 'PAID' | 'CANCELLED' | 'SHIPPED' | 'EXPIRED'
+
+export type OrderResponseDTO = {
+    orderResponse: Omit<OrderDTO, 'state'> & { state?: OrderState }
+    cartDto: Cart
+}
+
+/* PAYMENT */
+export type PaymentStatus = 'PENDING' | 'SUCCESSFUL' | 'FAILED' | null
+
+export type PaymentIntentDTO = {
+    orderId: number
+    clientSecret: string
+    amount: number
+    currency: string
+}
+
+export type OrderPaymentStatusDTO = {
+    orderId: number
+    orderState: OrderState
+    paymentStatus: PaymentStatus
+}
 
 /* MISC */
 export type LoadState = 'LOADING' | 'SUCCESS' | 'FAILED'

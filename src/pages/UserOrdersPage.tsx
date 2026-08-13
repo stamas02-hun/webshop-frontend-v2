@@ -93,7 +93,7 @@ export default function UserOrders (): ReactElement {
                 <OrderCard key={o.orderId} order={o} openDetails={openDetails} productMap={productMap} />
             )}
 
-            { details && <OrderDetails order={details} products={productMap} close={closeDetails} /> }
+            { details && <OrderDetails order={details} products={productMap} close={closeDetails} setOrders={setOrders} /> }
         </div>
     )
 }

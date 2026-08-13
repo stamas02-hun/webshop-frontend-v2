@@ -1,33 +1,37 @@
-import { type Dispatch, type ReactElement, type SetStateAction, useState } from 'react'
+import { type Dispatch, type ReactElement, type SetStateAction, useCallback, useState } from 'react'
 import { toast } from 'react-hot-toast'
-import { CreditCard, X } from 'lucide-react'
-import type { OrderDTO, OrderedItem, Product } from '../types/types.ts'
+import { X } from 'lucide-react'
+import type { OrderDTO, OrderedItem, OrderState, Product } from '../types/types.ts'
 import { ORDER_STATUS_BG, ORDER_STATUS_COLORS } from '../lib/orderStatusColors.ts'
 import OrderProductRow from './OrderProductRow.tsx'
 import OrderService from '../services/orderService.ts'
-import PaymentService from '../services/paymentService.ts'
 import formatPrice from '../utils/formatPrice.ts'
+import StripePaymentForm from './StripePaymentForm.tsx'
 
-export default function OrderDetails({ order, products, close, isManageInstance, setOrders }: { order: OrderDTO; products: Map<number, Product>; close: () => void, isManageInstance?: boolean; setOrders?: Dispatch<SetStateAction<OrderDTO[] | null>> }): ReactElement {
-    const [loading, setLoading] = useState<boolean>(false)
+export default function OrderDetails({ order: initialOrder, products, close, isManageInstance, setOrders }: { order: OrderDTO; products: Map<number, Product>; close: () => void, isManageInstance?: boolean; setOrders?: Dispatch<SetStateAction<OrderDTO[] | null>> }): ReactElement {
+    const [paymentOrderState, setPaymentOrderState] = useState<OrderState | null>(null)
+    const order = paymentOrderState ? { ...initialOrder, state: paymentOrderState } : initialOrder
 
     const getDateString = (date: Date): string => {
         return ((date as unknown) as string).slice(0, 10).replaceAll('-', '. ') + '. - ' + ((date as unknown) as string).slice(11).split('.')[0]
     }
 
-    const handlePay = async () => {
-        if (loading) return
-        setLoading(true)
-        try {
-            const newOrder = await PaymentService.pay(order.orderId)
-            toast.success(`Order ${newOrder.orderId} paid successfully`)
-            close()
-        } catch (e) {
-            toast.error((e as Error).message ?? 'Unknown error while processing payment')
-        } finally {
-            setLoading(false)
-        }
-    }
+    const updateOrderState = useCallback((state: OrderState) => {
+        setPaymentOrderState(state)
+        setOrders?.(current => current?.map(item => item.orderId === initialOrder.orderId ? { ...item, state } : item) ?? null)
+    }, [initialOrder.orderId, setOrders])
+
+    const handlePaymentCompleted = useCallback(() => {
+        updateOrderState('PAID')
+        toast.success(`Order #${initialOrder.orderId} paid successfully`)
+        close()
+    }, [close, initialOrder.orderId, updateOrderState])
+
+    const handlePaymentNotAllowed = useCallback((state: Extract<OrderState, 'CANCELLED' | 'EXPIRED' | 'SHIPPED'>) => {
+        updateOrderState(state)
+        if (state === 'SHIPPED') toast(`Order #${initialOrder.orderId} has already been shipped`)
+        else toast.error(`Order #${initialOrder.orderId} has been ${state.toLowerCase()}`)
+    }, [initialOrder.orderId, updateOrderState])
 
     const handlePost = async (): Promise<void> => {
         OrderService.postOrder(order.orderId)
@@ -47,7 +51,7 @@ export default function OrderDetails({ order, products, close, isManageInstance,
         <>
             { order && order.state &&
                 <div className='fixed inset-0 z-[160] flex items-center justify-center bg-black/30 backdrop-blur-md' onClick={close}>
-                    <div className='w-fit bg-gray-secondary p-6 border border-primary-cyan rounded-xl flex flex-col' onClick={(e) => e.stopPropagation()}>
+                    <div className='w-fit max-w-[95dvw] max-h-[90dvh] overflow-y-auto bg-gray-secondary p-6 border border-primary-cyan rounded-xl flex flex-col' onClick={(e) => e.stopPropagation()}>
                         <div className='relative flex items-center justify-center pb-6 mb-4 order-card-header'>
                             <span className={`absolute left-0 ${ORDER_STATUS_COLORS[order.state]} text-xs py-1 px-2 rounded-full border ${ORDER_STATUS_BG[order.state]}`}>{order.state.replaceAll('_', ' ')}</span>
                             <h2 className='text-xl text-center text-white/80 font-semibold'>Order #{order.orderId}</h2>
@@ -62,7 +66,7 @@ export default function OrderDetails({ order, products, close, isManageInstance,
                                         const product = products.get(item.productId)!
 
                                         return (
-                                            <OrderProductRow key={product.id} product={product} price={item.price} quantity={item.quantity} />
+                                            product && <OrderProductRow key={product.id} product={product} price={item.price} quantity={item.quantity} />
                                         )
                                     })}
                                 </div>
@@ -125,9 +129,9 @@ export default function OrderDetails({ order, products, close, isManageInstance,
                         </div>
 
                         { order.state === 'AWAITING_PAYMENT' && !isManageInstance &&
-                            <div className='flex flex-col mx-auto mt-4'>
+                            <div className='flex flex-col w-full max-w-[600px] mx-auto mt-4'>
                                 <span className='text-2xl text-white/80'>Total: <span className='font-semibold'>{formatPrice(order.totalPrice)}$</span></span>
-                                <button type='button' onClick={handlePay} className='button-add !px-6'><span className='flex gap-2 items-center justify-center'>Pay order <CreditCard /></span></button>
+                                <StripePaymentForm orderId={order.orderId} onPaid={handlePaymentCompleted} onTerminalState={handlePaymentNotAllowed} />
                             </div>
                         }
                         { isManageInstance && order.state === 'PAID' &&

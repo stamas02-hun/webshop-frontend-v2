@@ -18,7 +18,7 @@ export default function OrderCard({ order, openDetails, productMap }: { order: O
                             const product = productMap.get(item.productId)!
 
                             return (
-                                <OrderProductRow key={product.id} product={product} quantity={item.quantity} price={item.price} />
+                                product && <OrderProductRow key={product.id} product={product} quantity={item.quantity} price={item.price} />
                             )
                         })}
                     </div>
