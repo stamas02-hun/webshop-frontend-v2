@@ -1,4 +1,5 @@
 import type {Brand, Category, Product, ProductPage} from '../types/types.ts'
+import authFetch from "../utils/authFetch.ts";
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -52,12 +53,19 @@ const fetchProductList = async (): Promise<Product[]> => {
     throw Error('Unable to fetch products from API')
 }
 
+const updateStock = async (productId: number, quantity: number): Promise<void> => {
+    const response: Response = await authFetch(`/shop/add-stock?id=${productId}&q=${quantity}`, { method: 'POST' })
+
+    if (!response.ok) throw Error('Unable to update product stock')
+}
+
 const ShopService = {
     fetchBrands,
     fetchCategories,
     fetchProductPage,
     fetchProduct,
-    fetchProductList
+    fetchProductList,
+    updateStock
 }
 
 export default ShopService
