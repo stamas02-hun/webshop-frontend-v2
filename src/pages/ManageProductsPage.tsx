@@ -1,11 +1,21 @@
-import { type ReactElement, useEffect, useMemo, useState } from 'react'
+import {
+    type Dispatch,
+    type ReactElement,
+    type SetStateAction,
+    type SubmitEvent,
+    useEffect,
+    useMemo,
+    useState
+} from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
-import { ArrowLeft, ArrowRight, Boxes, ChevronLeft, ChevronRight, Package, Plus, PackagePlus } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Boxes, ChevronLeft, ChevronRight, Package, Pencil, Plus, PackagePlus, Trash2, X } from 'lucide-react'
 import ShopService from '../services/shopService.ts'
 import { useAuthStore } from '../stores/authStore.ts'
 import type { LoginResponse, Product, Role } from '../types/types.ts'
 import formatPrice from '../utils/formatPrice.ts'
+import Searchbar from '../components/Searchbar.tsx'
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -30,10 +40,53 @@ function RenderView({ title, content, goBack }: { title: string; content: ReactE
     )
 }
 
-function RenderManageProductsView({ products, goBack }: { products: Product[] | null; goBack: () => void }): ReactElement {
+function AddStockForm({ close, product, setProducts }: { close: () => void, product: Product, setProducts: Dispatch<SetStateAction<Product[] | null>> }): ReactElement {
+    const [value, setValue] = useState<number>(0)
+
+    const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault()
+
+        try {
+            await ShopService.updateStock(product.id, value)
+            setProducts(prev => prev?.map(p => p.id === product.id ? { ...p, stock: p.stock + value } : p) ?? [product])
+            toast.success(`Added ${value} pcs to stock for ${product.brandName} ${product.name}`)
+            close()
+        } catch (error) {
+            toast.error(`Failed to update stock for ${product.brandName} ${product.name}: ${(error as Error).message}`)
+        }
+    }
+
+    return createPortal (
+        <div className='fixed inset-0 backdrop-blur-sm flex items-center justify-center' onClick={close}>
+            <form className='px-6 py-3 flex flex-col gap-2 items-center bg-gray-secondary border border-primary-cyan rounded-xl w-full max-w-[400px] text-white/80' onClick={(e) => e.stopPropagation()} onSubmit={(e) => handleSubmit(e)}>
+                <div className='flex justify-between items-center w-full mt-1'>
+                    <h2 className='text-xl font-semibold'>Add stock</h2>
+                    <X className='hover:text-primary-red cursor-pointer' onClick={close} />
+                </div>
+
+                <div className='h-px w-full bg-gradient-to-r from-transparent via-primary-cyan to-transparent my-1' />
+
+                <p>{product.brandName} {product.name}</p>
+                <img src={`${API_URL}/pictures/?i=${product.picturePathsSm[0]}`} alt={product.name} width={100} />
+
+                <input type='number' min={0} value={value} className='border border-white/20 rounded-md w-[100px] text-center p-1' onChange={(e) => setValue(parseInt(e.target.value))} />
+
+                <div className='flex gap-4 w-full'>
+                    <button type='submit' className='button-add !rounded-md !text-sm !px-3 !py-2 text-nowrap'><span>Add stock</span></button>
+                    <button type='button' onClick={close} className='button-remove !rounded-md !text-sm !px-3 !py-2 text-nowrap'><span>Cancel</span></button>
+                </div>
+            </form>
+        </div>,
+        document.body
+    )
+}
+
+function RenderManageProductsView({ products, setProducts, goBack }: { products: Product[] | null; setProducts: Dispatch<SetStateAction<Product[] | null>>; goBack: () => void }): ReactElement {
     const [pageSize, setPageSize] = useState<number>(10)
     const [page, setPage] = useState<number>(1)
     const [search, setSearch] = useState<string>('')
+    const [showStockForm, setShowStockForm] = useState<boolean>(false)
+    const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
 
     const filteredProducts: Product[] | null = useMemo(() => products && products.filter((product: Product) => `${product.brandName.toLowerCase()} ${product.name.toLowerCase()}`.includes(search.toLowerCase())).sort((a, b) => a.id - b.id), [products, search])
 
@@ -41,11 +94,10 @@ function RenderManageProductsView({ products, goBack }: { products: Product[] | 
 
     const PAGES = useMemo(() => Math.ceil((filteredProducts?.length ?? 0) / pageSize), [filteredProducts, pageSize])
 
-    useEffect(() => {
-        console.log('PAGES', PAGES)
-    }, [PAGES]);
-
-    useEffect(() => console.log('page', page), [page])
+    const handleSetPageSize = (size: number) => {
+        setPage(1)
+        setPageSize(size)
+    }
 
     return (
         <div className='w-full h-full relative'>
@@ -61,6 +113,17 @@ function RenderManageProductsView({ products, goBack }: { products: Product[] | 
 
             <div className='flex flex-col w-full max-w-[1200px] mx-auto text-white/80'>
                 <h2 className='text-2xl text-center my-4'>Manage stock</h2>
+                <div className='flex items-center justify-center relative'>
+                    <Searchbar search={search} setSearch={setSearch} />
+                    <div className='absolute top-1/2 right-0 -translate-y-1/2 flex gap-4'>
+                        <span>Page size</span>
+                        <select className='border border-white/20 p-1 rounded-md' onChange={(e) => handleSetPageSize(parseInt(e.target.value))}>
+                            <option value={10}>10</option>
+                            <option value={50}>50</option>
+                            <option value={100}>100</option>
+                        </select>
+                    </div>
+                </div>
                 <div className='w-full rounded-xl overflow-hidden bg-gray-secondary'>
                     <table className='w-full table-fixed product-table rounded-xl'>
                         <colgroup>
@@ -95,15 +158,36 @@ function RenderManageProductsView({ products, goBack }: { products: Product[] | 
                                         <p>{p.stock} pcs</p>
                                     </td>
                                     <td className=''>
-                                        <div className='bg-red-800 flex gap-2 items-center justify-center'>
+                                        <div className='flex gap-2 items-center justify-center'>
                                             <button
                                                 type='button'
-                                                className='cursor-pointer'
-                                                onClick={() => {}}
+                                                className='cursor-pointer border border-white/20 p-1 rounded-md hover:text-primary-green hover:border-primary-green/50'
+                                                onClick={() => {
+                                                    setSelectedProduct(p)
+                                                    setShowStockForm(true)
+                                                }}
                                                 aria-label='Add stock'
                                                 title='Add stock'
                                             >
-                                                <Plus />
+                                                <Plus size={16} />
+                                            </button>
+                                            <button
+                                                type='button'
+                                                className='cursor-pointer border border-white/20 p-1 rounded-md hover:text-primary-cyan hover:border-primary-cyan/50'
+                                                onClick={() => {}}
+                                                aria-label='Edit product'
+                                                title='Edit product'
+                                            >
+                                                <Pencil size={16} />
+                                            </button>
+                                            <button
+                                                type='button'
+                                                className='cursor-pointer border border-white/20 p-1 rounded-md hover:text-primary-red hover:border-primary-red/50'
+                                                onClick={() => {}}
+                                                aria-label='Remove product'
+                                                title='Remove product'
+                                            >
+                                                <Trash2 size={16} />
                                             </button>
                                         </div>
                                     </td>
@@ -133,6 +217,7 @@ function RenderManageProductsView({ products, goBack }: { products: Product[] | 
                     </div>
                 </div>
             </div>
+            { showStockForm && <AddStockForm close={() => setShowStockForm(false)} product={selectedProduct!} setProducts={setProducts} /> }
         </div>
     )
 }
@@ -191,7 +276,7 @@ export default function ManageProductsPage() {
 
                     </div>
                 ) : view === 'stock' ? (
-                    <RenderManageProductsView products={products} goBack={() => handleChangeView(null)} />
+                    <RenderManageProductsView products={products} setProducts={setProducts} goBack={() => handleChangeView(null)} />
                 ) : view === 'new-product' ? (
                     <RenderView title='New product' content={<></>} goBack={() => handleChangeView(null)} />
                 ) : view === 'edit-product' && (
