@@ -2,7 +2,7 @@ import { type Dispatch, type ReactElement, type SetStateAction, type SubmitEvent
 import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
-import { ArrowLeft, ArrowRight, Boxes, ChevronLeft, ChevronRight, Package, Pencil, Plus, PackagePlus, Trash2, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BadgeDollarSign, Boxes, ChevronLeft, ChevronRight, Package, Pencil, Plus, Trash2, X } from 'lucide-react'
 import ShopService from '../services/shopService.ts'
 import { useAuthStore } from '../stores/authStore.ts'
 import type { Brand, Category, LoginResponse, Product, ProductForm, Role } from '../types/types.ts'
@@ -296,7 +296,7 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
 
     return (
         <div className='w-full h-full relative'>
-            <div className='w-fit absolute top-0 left-0 translate-x-1/2'>
+            <div className='w-full absolute top-0 left-0 flex justify-between px-5'>
                 <button
                     type='button'
                     onClick={goBack}
@@ -304,10 +304,17 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
                 >
                     <span className='flex gap-2 items-center'><ArrowLeft />Go back</span>
                 </button>
+                <button
+                    type='button'
+                    onClick={() => setShowProductForm(true)}
+                    className='border-2 border-white/20 py-2 px-6 rounded-md text-white/80 hover:bg-primary-cyan/5 hover:border-primary-cyan/20 cursor-pointer'
+                >
+                    <span className='flex gap-2 items-center'><Plus />New product</span>
+                </button>
             </div>
 
             <div className='flex flex-col w-full max-w-[1200px] mx-auto text-white/80'>
-                <h2 className='text-2xl text-center my-4'>Manage stock</h2>
+                <h2 className='text-2xl text-center my-4'>Manage products</h2>
                 <div className='flex items-center justify-center relative'>
                     <Searchbar search={search} setSearch={setSearch} />
                     <div className='absolute top-1/2 right-0 -translate-y-1/2 flex gap-4'>
@@ -466,7 +473,7 @@ export default function ManageProductsPage() {
                                     className='menu-tile'
                                 >
                                     <Boxes size={25} />
-                                    <span>Manage stock</span>
+                                    <span>Manage products</span>
                                 </button>
                                 <button
                                     type='button'
@@ -474,15 +481,15 @@ export default function ManageProductsPage() {
                                     className='menu-tile'
                                 >
                                     <Package size={25} />
-                                    <span>Manage products</span>
+                                    <span>Manage orders</span>
                                 </button>
                                 <button
                                     type='button'
                                     onClick={() => handleChangeView('new-product')}
                                     className='menu-tile'
                                 >
-                                    <PackagePlus size={25} />
-                                    <span>New product</span>
+                                    <BadgeDollarSign size={25} />
+                                    <span>Manage discounts</span>
                                 </button>
                             </div>
 
