@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
 import {
-    ArrowLeft, ArrowRight, BadgeDollarSign,
-    BadgePercent, Boxes, ChevronLeft, ChevronRight, Package, Pencil, Plus, StarPlus, StarX, Trash2, X
+    ArrowLeft, ArrowRight, BadgeDollarSign, BadgePercent, Boxes, ChevronLeft,
+    ChevronRight, Package, Pencil, Plus, StarPlus, StarX, Trash2, X
 } from 'lucide-react'
 import ShopService from '../services/shopService.ts'
 import { useAuthStore } from '../stores/authStore.ts'
@@ -12,6 +12,7 @@ import type { Brand, Category, LoginResponse, Product, ProductForm, Role } from 
 import formatPrice from '../utils/formatPrice.ts'
 import Searchbar from '../components/Searchbar.tsx'
 import SearchableSelect from '../components/SearchableSelect.tsx'
+import { AnimatePresence, motion } from 'framer-motion'
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -84,7 +85,13 @@ function AddStockForm({ close, product, setProducts }: { close: () => void, prod
     }
 
     return createPortal (
-        <div className='fixed inset-0 backdrop-blur-sm flex items-center justify-center' onClick={close}>
+        <motion.div
+            initial={{ scale: 0.98, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.98, opacity: 0 }}
+            transition={{ ease: 'easeInOut' }}
+            className='fixed inset-0 backdrop-blur-sm flex items-center justify-center' onClick={close}
+        >
             <form className='px-6 py-3 flex flex-col gap-2 items-center bg-gray-secondary border border-primary-cyan rounded-xl w-full max-w-[400px] text-white/80' onClick={(e) => e.stopPropagation()} onSubmit={(e) => handleSubmit(e)}>
                 <div className='flex justify-between items-center w-full mt-1'>
                     <h2 className='text-xl font-semibold'>Add stock</h2>
@@ -103,7 +110,7 @@ function AddStockForm({ close, product, setProducts }: { close: () => void, prod
                     <button type='button' onClick={close} className='button-remove !rounded-md !text-sm !px-3 !py-2 text-nowrap'><span>Cancel</span></button>
                 </div>
             </form>
-        </div>,
+        </motion.div>,
         document.body
     )
 }
@@ -138,7 +145,14 @@ function ProductForm({ brands, categories, products, setProducts, editingId, clo
     }
 
     return createPortal(
-        <div className='fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4' onClick={close}>
+        <motion.div
+            initial={{ scale: 0.98, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.98, opacity: 0 }}
+            transition={{ ease: 'easeInOut' }}
+            className='fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4'
+            onClick={close}
+        >
             <form className='px-6 py-4 flex flex-col gap-4 bg-gray-secondary border border-primary-cyan rounded-xl w-full max-w-[600px] text-white/80' onClick={event => event.stopPropagation()} onSubmit={handleSubmit}>
                 <div className='flex justify-between items-center'>
                     <h2 className='text-xl font-semibold'>{editingId === null ? 'New product' : 'Edit product'}</h2>
@@ -207,14 +221,21 @@ function ProductForm({ brands, categories, products, setProducts, editingId, clo
                     <button type='button' onClick={close} className='button-remove !rounded-md !text-sm !px-3 !py-2'><span>Cancel</span></button>
                 </div>
             </form>
-        </div>,
+        </motion.div>,
         document.body
     )
 }
 
 function DeleteModal({ product, close, deleteProduct }: { product: Product | null, close: () => void, deleteProduct: () => Promise<void> }): ReactElement {
     return createPortal(
-        <div className='fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4' onClick={close}>
+        <motion.div
+            initial={{ scale: 0.98, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.98, opacity: 0 }}
+            transition={{ ease: 'easeInOut' }}
+            className='fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4'
+            onClick={close}
+        >
             <div className='px-6 py-4 flex flex-col gap-4 bg-gray-secondary border border-primary-cyan rounded-xl w-full max-w-[600px] text-white/80' onClick={(e) => e.stopPropagation()}>
                 <div className='flex justify-between items-center'>
                     <h2 className='text-xl font-semibold'>Delete product</h2>
@@ -235,7 +256,7 @@ function DeleteModal({ product, close, deleteProduct }: { product: Product | nul
                     </div>
                 </div>
             </div>
-        </div>,
+        </motion.div>,
         document.body
     )
 }
@@ -444,9 +465,12 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
                     </div>
                 </div>
             </div>
-            { showStockForm && <AddStockForm close={() => setShowStockForm(false)} product={selectedProduct!} setProducts={setProducts} /> }
-            { showProductForm && <ProductForm brands={brands} categories={categories} products={products} setProducts={setProducts} editingId={editingId} close={closeProductForm} /> }
-            { showDeleteModal && <DeleteModal product={selectedProduct} close={closeDeleteModal} deleteProduct={handleDeleteProduct} /> }
+            <AnimatePresence mode='wait'>
+                { showStockForm && <AddStockForm key='stock-form' close={() => setShowStockForm(false)} product={selectedProduct!} setProducts={setProducts} /> }
+                { showProductForm && <ProductForm brands={brands} categories={categories} products={products} setProducts={setProducts} editingId={editingId} close={closeProductForm} /> }
+                { showDeleteModal && <DeleteModal product={selectedProduct} close={closeDeleteModal} deleteProduct={handleDeleteProduct} /> }
+            </AnimatePresence>
+
         </div>
     )
 }

@@ -71,7 +71,7 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
                     >
                         <span className='hover:text-primary-cyan'><Minus onClick={() => handleChangeAmount(amount - 1)} /></span>
                         <input className='w-[40px] text-center' type='number' onChange={(e) => handleChangeAmount(parseInt(e.target.value))} value={amount} />
-                        <Plus onClick={() => handleChangeAmount(amount + 1)}/>
+                        <span className='hover:text-primary-cyan'><Plus onClick={() => handleChangeAmount(amount + 1)}/></span>
                     </div>
                 </button>
             </div>
