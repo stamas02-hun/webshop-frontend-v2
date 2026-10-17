@@ -209,12 +209,46 @@ function ProductForm({ brands, categories, products, setProducts, editingId, clo
     )
 }
 
+function DeleteModal({ product, close }: { product: Product | null, close: () => void }): ReactElement {
+
+    const handleSubmit = () => {
+        close()
+    }
+
+    return createPortal(
+        <div className='fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4' onClick={close}>
+            <div className='px-6 py-4 flex flex-col gap-4 bg-gray-secondary border border-primary-cyan rounded-xl w-full max-w-[600px] text-white/80' onClick={(e) => e.stopPropagation()}>
+                <div className='flex justify-between items-center'>
+                    <h2 className='text-xl font-semibold'>Delete product</h2>
+                    <button type='button' onClick={close} aria-label='Close product delete modal' className='hover:text-primary-red cursor-pointer'><X /></button>
+                </div>
+
+                <div className='h-[1px] w-full bg-gradient-to-r from-transparent via-primary-cyan to-transparent' />
+
+                <div className='flex flex-col items-center'>
+                    <img className='w-[100px] h-[100px]' src={`${API_URL}/pictures/?i=${product?.picturePathsSm[0]}`} alt={`Picture of ${product?.brandName} ${product?.name}`} />
+
+                    <p>Are you sure you want to remove the following product from the store?</p>
+                    <p>{product?.brandName} {product?.name}</p>
+
+                    <div className='flex gap-2'>
+                        <button type='button' onClick={handleSubmit} className='button-remove !rounded-md !text-sm !px-3 !py-2'><span>Delete</span></button>
+                        <button type='button' onClick={close} className='button-add !rounded-md !text-sm !px-3 !py-2'><span>Cancel</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>,
+        document.body
+    )
+}
+
 function RenderManageProductsView({ products, setProducts, brands, categories, goBack }: { products: Product[], setProducts: Dispatch<SetStateAction<Product[]>>, brands: Brand[], categories: Category[], goBack: () => void }): ReactElement {
     const [pageSize, setPageSize] = useState<number>(10)
     const [page, setPage] = useState<number>(1)
     const [search, setSearch] = useState<string>('')
     const [showStockForm, setShowStockForm] = useState<boolean>(false)
     const [showProductForm, setShowProductForm] = useState<boolean>(false)
+    const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false)
     const [editingId, setEditingId] = useState<number | null>(null)
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
 
@@ -232,6 +266,16 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
     const openEdit = (id: number) => {
         setEditingId(id)
         setShowProductForm(true)
+    }
+
+    const openDelete = (id: number) => {
+        setSelectedProduct(products.find((product) => product.id === id) ?? null)
+        setShowDeleteModal(true)
+    }
+
+    const closeDeleteModal = () => {
+        setSelectedProduct(null)
+        setShowDeleteModal(false)
     }
 
     const closeProductForm = () => {
@@ -323,7 +367,7 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
                                             <button
                                                 type='button'
                                                 className='cursor-pointer border border-white/20 p-1 rounded-md hover:text-primary-red hover:border-primary-red/50'
-                                                onClick={() => {}}
+                                                onClick={() => openDelete(p.id)}
                                                 aria-label='Remove product'
                                                 title='Remove product'
                                             >
@@ -359,6 +403,7 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
             </div>
             { showStockForm && <AddStockForm close={() => setShowStockForm(false)} product={selectedProduct!} setProducts={setProducts} /> }
             { showProductForm && <ProductForm brands={brands} categories={categories} products={products} setProducts={setProducts} editingId={editingId} close={closeProductForm} /> }
+            { showDeleteModal && <DeleteModal product={selectedProduct} close={closeDeleteModal} /> }
         </div>
     )
 }

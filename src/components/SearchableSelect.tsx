@@ -65,5 +65,3 @@ export default function SearchableSelect({ value, options, placeholder, emptyLab
         </div>
     )
 }
-
-//flex items-center justify-center p-2 border-white/80 rounded-md
