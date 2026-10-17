@@ -2,7 +2,10 @@ import { type Dispatch, type ReactElement, type SetStateAction, type SubmitEvent
 import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
-import { ArrowLeft, ArrowRight, BadgeDollarSign, Boxes, ChevronLeft, ChevronRight, Package, Pencil, Plus, Trash2, X } from 'lucide-react'
+import {
+    ArrowLeft, ArrowRight, BadgeDollarSign,
+    BadgePercent, Boxes, ChevronLeft, ChevronRight, Package, Pencil, Plus, StarPlus, StarX, Trash2, X
+} from 'lucide-react'
 import ShopService from '../services/shopService.ts'
 import { useAuthStore } from '../stores/authStore.ts'
 import type { Brand, Category, LoginResponse, Product, ProductForm, Role } from '../types/types.ts'
@@ -278,6 +281,18 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
         setSelectedProduct(null)
     }
 
+    const toggleFeatured = async (id: number) => {
+        try {
+            const response: Product = await ShopService.toggleFeatured(id)
+            setProducts(prev => prev.map(p => p.id === id ? { ...p, featured: response.featured } : p))
+            toast.success(`Toggled featured state of ${response.brandName} ${response.name}`)
+        }
+        catch (e) {
+            const error = e as Error
+            toast.error(error.message)
+        }
+    }
+
     const handleDeleteProduct = async (): Promise<void> => {
         try {
             const product: Product = await ShopService.deleteProduct(selectedProduct!.id)
@@ -355,9 +370,10 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
                                     </td>
                                     <td className='text-center'>{p.brandName}</td>
                                     <td>{p.name}</td>
-                                    <td className='text-center'>
-                                        <p>{formatPrice(p.price)}</p>
+                                    <td className='text-center relative'>
+                                        <p>{formatPrice(p.discount ? p.discountedPrice : p.price)}</p>
                                         <p>{p.stock} pcs</p>
+                                        { p.discount && <BadgePercent fill='#ff5252' stroke='#000' className='absolute top-1/2 right-0 -translate-y-1/2 -translate-x-10' aria-label='This product is discounted' /> }
                                     </td>
                                     <td className=''>
                                         <div className='flex gap-2 items-center justify-center'>
@@ -381,6 +397,15 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
                                                 title='Edit product'
                                             >
                                                 <Pencil size={16} />
+                                            </button>
+                                            <button
+                                                type='button'
+                                                className={`cursor-pointer border border-white/20 p-1 rounded-md hover:text-yellow-400 hover:border-yellow-400`}
+                                                onClick={() => toggleFeatured(p.id)}
+                                                aria-label={`${p.featured ? 'Remove from featured' : 'Set as featured'}`}
+                                                title={`${p.featured ? 'Remove from featured' : 'Set as featured'}`}
+                                            >
+                                                { p.featured ? <StarX size={16} /> : <StarPlus size={16} /> }
                                             </button>
                                             <button
                                                 type='button'

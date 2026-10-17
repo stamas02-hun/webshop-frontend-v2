@@ -104,6 +104,14 @@ const deleteProduct = async (id: number): Promise<Product> => {
     return await response.json()
 }
 
+const toggleFeatured = async (id: number): Promise<Product> => {
+    const response: Response = await authFetch(`/shop/toggle-featured?productId=${id}`, { method: 'PUT' })
+
+    if (!response.ok) throw Error('Unable to toggle featured product')
+
+    return await response.json()
+}
+
 const ShopService = {
     fetchBrands,
     fetchCategories,
@@ -113,7 +121,8 @@ const ShopService = {
     updateStock,
     createProduct,
     updateProduct,
-    deleteProduct
+    deleteProduct,
+    toggleFeatured,
 }
 
 export default ShopService
