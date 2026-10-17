@@ -1,4 +1,4 @@
-import type {Brand, Category, Product, ProductDTO, ProductForm, ProductPage} from '../types/types.ts'
+import type { Brand, Category, Product, ProductDTO, ProductForm, ProductPage } from '../types/types.ts'
 import authFetch from "../utils/authFetch.ts";
 
 const API_URL = import.meta.env.VITE_API_URL
@@ -96,6 +96,14 @@ const getProductDTOFromForm = (form: ProductForm): ProductDTO => {
     }
 }
 
+const deleteProduct = async (id: number): Promise<Product> => {
+    const response: Response = await authFetch(`/shop/delete-product?productId=${id}`, { method: 'DELETE' })
+
+    if (!response.ok) throw Error('Unable to delete product from API')
+
+    return await response.json()
+}
+
 const ShopService = {
     fetchBrands,
     fetchCategories,
@@ -104,7 +112,8 @@ const ShopService = {
     fetchProductList,
     updateStock,
     createProduct,
-    updateProduct
+    updateProduct,
+    deleteProduct
 }
 
 export default ShopService

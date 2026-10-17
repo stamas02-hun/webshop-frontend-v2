@@ -209,12 +209,7 @@ function ProductForm({ brands, categories, products, setProducts, editingId, clo
     )
 }
 
-function DeleteModal({ product, close }: { product: Product | null, close: () => void }): ReactElement {
-
-    const handleSubmit = () => {
-        close()
-    }
-
+function DeleteModal({ product, close, deleteProduct }: { product: Product | null, close: () => void, deleteProduct: () => Promise<void> }): ReactElement {
     return createPortal(
         <div className='fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4' onClick={close}>
             <div className='px-6 py-4 flex flex-col gap-4 bg-gray-secondary border border-primary-cyan rounded-xl w-full max-w-[600px] text-white/80' onClick={(e) => e.stopPropagation()}>
@@ -232,7 +227,7 @@ function DeleteModal({ product, close }: { product: Product | null, close: () =>
                     <p>{product?.brandName} {product?.name}</p>
 
                     <div className='flex gap-2'>
-                        <button type='button' onClick={handleSubmit} className='button-remove !rounded-md !text-sm !px-3 !py-2'><span>Delete</span></button>
+                        <button type='button' onClick={deleteProduct} className='button-remove !rounded-md !text-sm !px-3 !py-2'><span>Delete</span></button>
                         <button type='button' onClick={close} className='button-add !rounded-md !text-sm !px-3 !py-2'><span>Cancel</span></button>
                     </div>
                 </div>
@@ -273,14 +268,30 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
         setShowDeleteModal(true)
     }
 
-    const closeDeleteModal = () => {
-        setSelectedProduct(null)
-        setShowDeleteModal(false)
-    }
-
     const closeProductForm = () => {
         setEditingId(null)
         setShowProductForm(false)
+    }
+
+    const closeDeleteModal = () => {
+        setShowDeleteModal(false)
+        setSelectedProduct(null)
+    }
+
+    const handleDeleteProduct = async (): Promise<void> => {
+        try {
+            const product: Product = await ShopService.deleteProduct(selectedProduct!.id)
+            setProducts(prev => prev.filter(product => product.id !== selectedProduct!.id))
+            toast.success(`Product '${product.brandName} ${product.name}' deleted successfully.`)
+        }
+        catch (e) {
+            const error = e as Error
+            toast.error(error.message)
+        }
+        finally {
+            setSelectedProduct(null)
+            setShowDeleteModal(false)
+        }
     }
 
     return (
@@ -403,7 +414,7 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
             </div>
             { showStockForm && <AddStockForm close={() => setShowStockForm(false)} product={selectedProduct!} setProducts={setProducts} /> }
             { showProductForm && <ProductForm brands={brands} categories={categories} products={products} setProducts={setProducts} editingId={editingId} close={closeProductForm} /> }
-            { showDeleteModal && <DeleteModal product={selectedProduct} close={closeDeleteModal} /> }
+            { showDeleteModal && <DeleteModal product={selectedProduct} close={closeDeleteModal} deleteProduct={handleDeleteProduct} /> }
         </div>
     )
 }
