@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { useAuthStore } from '../stores/authStore.ts'
 import CartService from '../services/cartService.ts'
 import LoadingSpinner from './LoadingSpinner.tsx'
-import { ArrowRight, Minus, Plus, ShoppingCart } from 'lucide-react'
+import { ArrowRight, BadgePercent, Minus, Plus, ShoppingCart } from 'lucide-react'
 import { useCartStore } from '../stores/cartStore.ts'
 import toast from 'react-hot-toast'
 
@@ -47,9 +47,10 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
                     alt={`Picture of ${product.name}`}
                 />
             </div>
+            { product.discount && <BadgePercent fill='#ff5252' size={28} className='absolute top-0 right-0 translate-y-1/3 -translate-x-1/3' /> }
             <div className='h-px w-full bg-gradient-to-r from-transparent mb-2 via-gray-400/20 to-transparent' />
             <span className='text-white font-bold text-center'>{product.brandName} {product.name}</span>
-            <span className='text-white/80 text-xl font-semibold text-center'>{product.price}$</span>
+            <span className='text-white my-2 font-semibold text-xl text-center'>{product.discount ? product.discountedPrice.toFixed(2) : product.price}$</span>
             <span className='text-white/60 text-sm text-center'>{product.stock} pcs</span>
             <div className='absolute inset-x-4 bottom-4'>
                 <button onMouseEnter={() => setButtonHover(true)} onMouseLeave={() => setButtonHover(false)} onClick={handleAddToCart} className={`button-add flex gap-4 h-[52px] items-center justify-center !rounded-md ${product.stock === 0 && 'button-disabled'}`}>
