@@ -91,6 +91,17 @@ export type Brand = {
     }
 }
 
+export type ProductDTO = {
+    id?: number,
+    categoryId: number,
+    subCategoryId: number,
+    brandId: number,
+    name: string,
+    description: string,
+    price: number,
+    stock: number
+}
+
 export type Product = {
     id: number
     categoryId: number
@@ -217,4 +228,16 @@ export type LoadState = 'LOADING' | 'SUCCESS' | 'FAILED'
 
 export type LayoutContext = {
     scrollContainerRef: RefObject<HTMLDivElement | null>
+}
+
+/* FORMS */
+export type ProductForm = {
+    productId: number,
+    categoryId: number,
+    subCategoryId: number,
+    brandId: number,
+    name: string,
+    description: string,
+    price: number,
+    stock: number
 }

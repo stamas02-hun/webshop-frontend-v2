@@ -157,7 +157,18 @@
     user-select: text;
 }
 
-.form-input:focus {
+.form-input-sm {
+    width: 100%;
+    padding: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    text-align: center;
+    font-size: 1rem;
+    user-select: text;
+}
+
+.form-input:focus,
+.form-input-sm:focus {
     outline: none;
     border-color: var(--color-primary-cyan);
 }

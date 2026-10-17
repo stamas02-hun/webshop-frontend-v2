@@ -1,23 +1,47 @@
-import {
-    type Dispatch,
-    type ReactElement,
-    type SetStateAction,
-    type SubmitEvent,
-    useEffect,
-    useMemo,
-    useState
-} from 'react'
+import { type Dispatch, type ReactElement, type SetStateAction, type SubmitEvent, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
 import { ArrowLeft, ArrowRight, Boxes, ChevronLeft, ChevronRight, Package, Pencil, Plus, PackagePlus, Trash2, X } from 'lucide-react'
 import ShopService from '../services/shopService.ts'
 import { useAuthStore } from '../stores/authStore.ts'
-import type { LoginResponse, Product, Role } from '../types/types.ts'
+import type { Brand, Category, LoginResponse, Product, ProductForm, Role } from '../types/types.ts'
 import formatPrice from '../utils/formatPrice.ts'
 import Searchbar from '../components/Searchbar.tsx'
+import SearchableSelect from '../components/SearchableSelect.tsx'
 
 const API_URL = import.meta.env.VITE_API_URL
+
+const emptyProductForm: ProductForm = {
+    productId: 0,
+    categoryId: 0,
+    subCategoryId: 0,
+    brandId: 0,
+    name: '',
+    description: '',
+    price: 0,
+    stock: 0
+}
+
+const getInitialProductForm = (products: Product[], categories: Category[], editingId: number | null): ProductForm => {
+    if (editingId === null) return { ...emptyProductForm }
+
+    const product = products.find(product => product.id === editingId)
+    if (!product) return { ...emptyProductForm }
+
+    const category = categories.find(category => category.subCategories.some(subCategory => subCategory.id === product.categoryId))
+
+    return {
+        productId: product.id,
+        categoryId: category?.id ?? 0,
+        subCategoryId: product.categoryId,
+        brandId: product.brandId,
+        name: product.name,
+        description: product.description,
+        price: product.price,
+        stock: product.stock
+    }
+}
 
 function RenderView({ title, content, goBack }: { title: string; content: ReactElement; goBack: () => void }): ReactElement {
     return (
@@ -40,7 +64,7 @@ function RenderView({ title, content, goBack }: { title: string; content: ReactE
     )
 }
 
-function AddStockForm({ close, product, setProducts }: { close: () => void, product: Product, setProducts: Dispatch<SetStateAction<Product[] | null>> }): ReactElement {
+function AddStockForm({ close, product, setProducts }: { close: () => void, product: Product, setProducts: Dispatch<SetStateAction<Product[]>> }): ReactElement {
     const [value, setValue] = useState<number>(0)
 
     const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
@@ -81,11 +105,117 @@ function AddStockForm({ close, product, setProducts }: { close: () => void, prod
     )
 }
 
-function RenderManageProductsView({ products, setProducts, goBack }: { products: Product[] | null; setProducts: Dispatch<SetStateAction<Product[] | null>>; goBack: () => void }): ReactElement {
+function ProductForm({ brands, categories, products, setProducts, editingId, close }: { brands: Brand[], categories: Category[], products: Product[], setProducts: Dispatch<SetStateAction<Product[]>>, editingId: number | null, close: () => void }): ReactElement {
+    const [form, setForm] = useState<ProductForm>(() => getInitialProductForm(products, categories, editingId))
+    const [submitting, setSubmitting] = useState<boolean>(false)
+
+    const selectedCategory = categories.find(category => category.id === form.categoryId)
+
+    const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault()
+        setSubmitting(true)
+
+        try {
+            if (editingId === null) {
+                await ShopService.createProduct(form)
+                toast.success('Product created successfully')
+            } else {
+                console.log(form)
+                await ShopService.updateProduct(form)
+                toast.success('Product updated successfully')
+            }
+
+            setProducts(await ShopService.fetchProductList())
+            close()
+        } catch (error) {
+            toast.error(`Failed to ${editingId === null ? 'create' : 'update'} product: ${(error as Error).message}`)
+        } finally {
+            setSubmitting(false)
+        }
+    }
+
+    return createPortal(
+        <div className='fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4' onClick={close}>
+            <form className='px-6 py-4 flex flex-col gap-4 bg-gray-secondary border border-primary-cyan rounded-xl w-full max-w-[600px] text-white/80' onClick={event => event.stopPropagation()} onSubmit={handleSubmit}>
+                <div className='flex justify-between items-center'>
+                    <h2 className='text-xl font-semibold'>{editingId === null ? 'New product' : 'Edit product'}</h2>
+                    <button type='button' onClick={close} aria-label='Close product form' className='hover:text-primary-red cursor-pointer'><X /></button>
+                </div>
+
+                <div className='h-px w-full bg-gradient-to-r from-transparent via-primary-cyan to-transparent' />
+
+                <div className='grid grid-cols-2 gap-4'>
+                    <label className='flex flex-col gap-1'>
+                        Brand
+                        <SearchableSelect
+                            value={String(form.brandId)}
+                            options={brands.map(brand => ({ value: String(brand.id), label: brand.name }))}
+                            placeholder='Search brands'
+                            emptyLabel='Select a brand'
+                            onChange={value => setForm(current => ({ ...current, brandId: Number(value) }))}
+                        />
+                    </label>
+
+                    <label className='flex flex-col gap-1'>
+                        Category
+                        <SearchableSelect
+                            value={String(form.categoryId)}
+                            options={categories.map(category => ({ value: String(category.id), label: category.name }))}
+                            placeholder='Search categories'
+                            emptyLabel='Select a category'
+                            onChange={value => setForm(current => ({ ...current, categoryId: Number(value), subCategoryId: 0 }))}
+                        />
+                    </label>
+
+                    <label className='flex flex-col gap-1'>
+                        Subcategory
+                        <SearchableSelect
+                            value={String(form.subCategoryId)}
+                            options={(selectedCategory?.subCategories ?? []).map(subCategory => ({ value: String(subCategory.id), label: subCategory.name }))}
+                            placeholder='Search subcategories'
+                            emptyLabel='Select a subcategory'
+                            onChange={value => setForm(current => ({ ...current, subCategoryId: Number(value) }))}
+                        />
+                    </label>
+
+                    <label className='flex flex-col gap-1'>
+                        Price
+                        <input type='number' min={0} step='0.01' required value={form.price} className='form-input-sm' onChange={event => setForm(current => ({ ...current, price: Number(event.target.value) }))} />
+                    </label>
+
+                    <label className='flex flex-col gap-1 col-span-2'>
+                        Name
+                        <input type='text' required value={form.name} className='form-input-sm' onChange={event => setForm(current => ({ ...current, name: event.target.value }))} />
+                    </label>
+
+                    <label className='flex flex-col gap-1 col-span-2'>
+                        Description
+                        <textarea required value={form.description} className='form-input-sm min-h-24 resize-y' onChange={event => setForm(current => ({ ...current, description: event.target.value }))} />
+                    </label>
+
+                    <label className='flex flex-col gap-1'>
+                        Stock
+                        <input type='number' min={0} required value={form.stock} className='form-input-sm' onChange={event => setForm(current => ({ ...current, stock: Number(event.target.value) }))} />
+                    </label>
+                </div>
+
+                <div className='flex gap-4'>
+                    <button type='submit' disabled={submitting} className='button-add !rounded-md !text-sm !px-3 !py-2'><span>{submitting ? 'Saving...' : editingId === null ? 'Create product' : 'Update product'}</span></button>
+                    <button type='button' onClick={close} className='button-remove !rounded-md !text-sm !px-3 !py-2'><span>Cancel</span></button>
+                </div>
+            </form>
+        </div>,
+        document.body
+    )
+}
+
+function RenderManageProductsView({ products, setProducts, brands, categories, goBack }: { products: Product[], setProducts: Dispatch<SetStateAction<Product[]>>, brands: Brand[], categories: Category[], goBack: () => void }): ReactElement {
     const [pageSize, setPageSize] = useState<number>(10)
     const [page, setPage] = useState<number>(1)
     const [search, setSearch] = useState<string>('')
     const [showStockForm, setShowStockForm] = useState<boolean>(false)
+    const [showProductForm, setShowProductForm] = useState<boolean>(false)
+    const [editingId, setEditingId] = useState<number | null>(null)
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
 
     const filteredProducts: Product[] | null = useMemo(() => products && products.filter((product: Product) => `${product.brandName.toLowerCase()} ${product.name.toLowerCase()}`.includes(search.toLowerCase())).sort((a, b) => a.id - b.id), [products, search])
@@ -97,6 +227,16 @@ function RenderManageProductsView({ products, setProducts, goBack }: { products:
     const handleSetPageSize = (size: number) => {
         setPage(1)
         setPageSize(size)
+    }
+
+    const openEdit = (id: number) => {
+        setEditingId(id)
+        setShowProductForm(true)
+    }
+
+    const closeProductForm = () => {
+        setEditingId(null)
+        setShowProductForm(false)
     }
 
     return (
@@ -174,7 +314,7 @@ function RenderManageProductsView({ products, setProducts, goBack }: { products:
                                             <button
                                                 type='button'
                                                 className='cursor-pointer border border-white/20 p-1 rounded-md hover:text-primary-cyan hover:border-primary-cyan/50'
-                                                onClick={() => {}}
+                                                onClick={() => openEdit(p.id)}
                                                 aria-label='Edit product'
                                                 title='Edit product'
                                             >
@@ -218,12 +358,16 @@ function RenderManageProductsView({ products, setProducts, goBack }: { products:
                 </div>
             </div>
             { showStockForm && <AddStockForm close={() => setShowStockForm(false)} product={selectedProduct!} setProducts={setProducts} /> }
+            { showProductForm && <ProductForm brands={brands} categories={categories} products={products} setProducts={setProducts} editingId={editingId} close={closeProductForm} /> }
         </div>
     )
 }
 
 export default function ManageProductsPage() {
-    const [products, setProducts] = useState<Product[] | null>(null)
+    const [products, setProducts] = useState<Product[]>([])
+    const [brands, setBrands] = useState<Brand[]>([])
+    const [categories, setCategories] = useState<Category[]>([])
+    const [loading, setLoading] = useState<boolean>(false)
     const [params, setParams] = useSearchParams()
     const user: LoginResponse | null = useAuthStore(state => state.user)
     const hasPermission: Role | null | undefined = user && user.roles && (user.roles.find(role => role.authority === 'ROLE_WORKER') || user.roles.find(role => role.authority === 'ROLE_ADMIN'))
@@ -237,50 +381,65 @@ export default function ManageProductsPage() {
     }
 
     useEffect(() => {
-        ShopService.fetchProductList()
-            .then(products => setProducts(products))
-            .catch(error => toast.error(error.message))
+        const fetchData = async () => {
+            const [brands, categories, products] = await Promise.all([
+                ShopService.fetchBrands(),
+                ShopService.fetchCategories(),
+                ShopService.fetchProductList()
+            ])
+
+            setBrands(brands)
+            setCategories(categories)
+            setProducts(products)
+            setLoading(false)
+        }
+
+        void fetchData()
     }, []);
 
     return (
         <>
             { hasPermission ? (
-                !view ? (
-                    <div className='h-full w-full flex items-center justify-center'>
-                        <div className='grid grid-cols-3 w-full max-w-[1000px] gap-6'>
-                            <button
-                                type='button'
-                                onClick={() => handleChangeView('stock')}
-                                className='menu-tile'
-                            >
-                                <Boxes size={25} />
-                                <span>Manage stock</span>
-                            </button>
-                            <button
-                                type='button'
-                                onClick={() => handleChangeView('edit-product')}
-                                className='menu-tile'
-                            >
-                                <Package size={25} />
-                                <span>Manage products</span>
-                            </button>
-                            <button
-                                type='button'
-                                onClick={() => handleChangeView('new-product')}
-                                className='menu-tile'
-                            >
-                                <PackagePlus size={25} />
-                                <span>New product</span>
-                            </button>
-                        </div>
+                !loading ? (
+                    !view ? (
+                        <div className='h-full w-full flex items-center justify-center'>
+                            <div className='grid grid-cols-3 w-full max-w-[1000px] gap-6'>
+                                <button
+                                    type='button'
+                                    onClick={() => handleChangeView('stock')}
+                                    className='menu-tile'
+                                >
+                                    <Boxes size={25} />
+                                    <span>Manage stock</span>
+                                </button>
+                                <button
+                                    type='button'
+                                    onClick={() => handleChangeView('edit-product')}
+                                    className='menu-tile'
+                                >
+                                    <Package size={25} />
+                                    <span>Manage products</span>
+                                </button>
+                                <button
+                                    type='button'
+                                    onClick={() => handleChangeView('new-product')}
+                                    className='menu-tile'
+                                >
+                                    <PackagePlus size={25} />
+                                    <span>New product</span>
+                                </button>
+                            </div>
 
-                    </div>
-                ) : view === 'stock' ? (
-                    <RenderManageProductsView products={products} setProducts={setProducts} goBack={() => handleChangeView(null)} />
-                ) : view === 'new-product' ? (
-                    <RenderView title='New product' content={<></>} goBack={() => handleChangeView(null)} />
-                ) : view === 'edit-product' && (
-                    <RenderView title='Manage products' content={<></>} goBack={() => handleChangeView(null)} />
+                        </div>
+                    ) : view === 'stock' ? (
+                        <RenderManageProductsView products={products} setProducts={setProducts} brands={brands} categories={categories} goBack={() => handleChangeView(null)} />
+                    ) : view === 'new-product' ? (
+                        <RenderView title='New product' content={<></>} goBack={() => handleChangeView(null)} />
+                    ) : view === 'edit-product' && (
+                        <RenderView title='Manage products' content={<></>} goBack={() => handleChangeView(null)} />
+                    )
+                ) : (
+                    <span>Loading...</span>
                 )
             ) : (
                 <div className='w-full h-full'>
