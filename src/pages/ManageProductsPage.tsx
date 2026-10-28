@@ -3,16 +3,17 @@ import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
 import {
-    ArrowLeft, ArrowRight, BadgeDollarSign, BadgePercent, Boxes, ChevronLeft,
-    ChevronRight, Package, Pencil, Plus, StarPlus, StarX, Trash2, X
+    ArrowLeft, ArrowRight, BadgeDollarSign, BadgePercent, Box, Boxes, Calendar, ChevronLeft, ChevronRight,
+    List, Package, Pencil, Plus, StarPlus, StarX, Trash2, X,
 } from 'lucide-react'
 import ShopService from '../services/shopService.ts'
 import { useAuthStore } from '../stores/authStore.ts'
-import type { Brand, Category, LoginResponse, Product, ProductForm, Role } from '../types/types.ts'
+import type { Brand, Category, Discount, DiscountForm, LoginResponse, Product, ProductForm, Role } from '../types/types.ts'
 import formatPrice from '../utils/formatPrice.ts'
 import Searchbar from '../components/Searchbar.tsx'
 import SearchableSelect from '../components/SearchableSelect.tsx'
 import { AnimatePresence, motion } from 'framer-motion'
+import formatDateTime from '../utils/formatDateTime.ts'
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -25,6 +26,14 @@ const emptyProductForm: ProductForm = {
     description: '',
     price: 0,
     stock: 0
+}
+
+const emptyDiscountForm: DiscountForm = {
+    value: 0,
+    type: 'PRODUCT',
+    targetId: null,
+    startTime: null,
+    endTime: null
 }
 
 const getInitialProductForm = (products: Product[], categories: Category[], editingId: number | null): ProductForm => {
@@ -45,27 +54,6 @@ const getInitialProductForm = (products: Product[], categories: Category[], edit
         price: product.price,
         stock: product.stock
     }
-}
-
-function RenderView({ title, content, goBack }: { title: string; content: ReactElement; goBack: () => void }): ReactElement {
-    return (
-        <div className='w-full h-full relative'>
-            <div className='w-fit absolute top-0 left-0 translate-x-1/2'>
-                <button
-                    type='button'
-                    onClick={goBack}
-                    className='border-2 border-white/20 py-2 px-6 rounded-md text-white/80 hover:bg-primary-cyan/5 hover:border-primary-cyan/20 cursor-pointer'
-                >
-                    <span className='flex gap-2 items-center'><ArrowLeft />Go back</span>
-                </button>
-            </div>
-
-            <div className='flex flex-col w-full max-w-[1200px] mx-auto'>
-                <h2 className='text-2xl text-white/80 text-center my-4'>{title}</h2>
-                {content}
-            </div>
-        </div>
-    )
 }
 
 function AddStockForm({ close, product, setProducts }: { close: () => void, product: Product, setProducts: Dispatch<SetStateAction<Product[]>> }): ReactElement {
@@ -256,6 +244,126 @@ function DeleteModal({ product, close, deleteProduct }: { product: Product | nul
                     </div>
                 </div>
             </div>
+        </motion.div>,
+        document.body
+    )
+}
+
+function DisableDiscountModal({ close, disableDiscount }: { close: () => void, disableDiscount: () => void }): ReactElement {
+    return createPortal(
+        <motion.div
+            initial={{ scale: 0.98, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.98, opacity: 0 }}
+            transition={{ ease: 'easeInOut' }}
+            className='fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4'
+            onClick={close}
+        >
+            <div className='px-6 py-4 flex flex-col gap-4 bg-gray-secondary border border-primary-cyan rounded-xl w-full max-w-[600px] text-white/80' onClick={(e) => e.stopPropagation()}>
+                <div className='flex justify-between items-center'>
+                    <h2 className='text-xl font-semibold'>Disable discount</h2>
+                    <button type='button' onClick={close} aria-label='Close disable discount modal' className='hover:text-primary-red cursor-pointer'><X /></button>
+                </div>
+
+                <div className='h-[1px] w-full bg-gradient-to-r from-transparent via-primary-cyan to-transparent' />
+
+                <div className='flex flex-col items-center'>
+                    <p>Are you sure you want to remove the following product from the store?</p>
+
+                    <div className='flex gap-2'>
+                        <button type='button' onClick={disableDiscount} className='button-remove !rounded-md !text-sm !px-3 !py-2'><span>Disable</span></button>
+                        <button type='button' onClick={close} className='button-add !rounded-md !text-sm !px-3 !py-2'><span>Cancel</span></button>
+                    </div>
+                </div>
+            </div>
+        </motion.div>,
+        document.body
+    )
+}
+
+function DiscountForm({ products, categories, setDiscounts, close }: { products: Product[], categories: Category[], setDiscounts: Dispatch<SetStateAction<Discount[]>>, close: () => void }): ReactElement {
+    const [form, setForm] = useState<DiscountForm>(emptyDiscountForm)
+
+    const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault()
+        try {
+            const discount = await ShopService.createDiscount(form)
+            setDiscounts(prev => [ ...prev, discount ])
+            close()
+        }
+        catch (e) {
+            toast.error((e as Error).message)
+        }
+    }
+
+    const productMap = products.map(p => ({ value: String(p.id), label: `${p.brandName} ${p.name}` }))
+
+    const categoryMap = categories.flatMap(category => category.subCategories.map(c => ({ value: String(c.id), label: c.name })))
+
+    return createPortal(
+        <motion.div
+            initial={{ scale: 0.98, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.98, opacity: 0 }}
+            transition={{ ease: 'easeInOut' }}
+            className='fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4'
+            onClick={close}
+        >
+            <form className='px-6 py-4 flex flex-col gap-4 bg-gray-secondary border border-primary-cyan rounded-xl w-full max-w-[600px] text-white/80' onClick={e => e.stopPropagation()} onSubmit={handleSubmit}>
+                <div className='flex justify-between items-center'>
+                    <h2 className='text-xl font-semibold'>New discount</h2>
+                    <button type='button' onClick={close} aria-label='Close product form' className='hover:text-primary-red cursor-pointer'><X /></button>
+                </div>
+
+                <div className='h-px w-full bg-gradient-to-r from-transparent via-primary-cyan to-transparent' />
+
+                <div className='flex flex-col gap-4 items-center justify-center'>
+                    <div className='grid grid-cols-2 gap-4'>
+                        <label className='col-span-2'>Discount type</label>
+                        <button type='button' className={`flex flex-col items-center gap-2 py-4 w-[250px] cursor-pointer border ${form.type === 'PRODUCT' ? 'border-primary-cyan bg-primary-cyan/10' : 'border-white/20 hover:border-white/40'} rounded-md`} onClick={() => setForm({ ...form, type: 'PRODUCT', targetId: null })}>
+                            <Box />
+                            <span>Product</span>
+                        </button>
+                        <button type='button' className={`flex flex-col items-center gap-2 py-4 w-[250px] cursor-pointer border ${form.type === 'CATEGORY' ? 'border-primary-cyan bg-primary-cyan/10' : 'border-white/20 hover:border-white/40'} rounded-md`} onClick={() => setForm({ ...form, type: 'CATEGORY', targetId: null })}>
+                            <List />
+                            <span>Category</span>
+                        </button>
+                    </div>
+
+                    <div className='grid grid-cols-2 gap-4'>
+                        <label className='flex flex-col gap-1 w-[250px]'>
+                            Target {form.type.toLowerCase()}
+                            <SearchableSelect
+                                value={String(form.targetId)}
+                                options={form.type === 'PRODUCT' ? productMap : categoryMap }
+                                placeholder={`Search ${form.type === 'CATEGORY' ? 'categories' : 'products'}`}
+                                emptyLabel='Select target'
+                                onChange={value => setForm({ ...form, targetId: Number(value) })}
+                            />
+                        </label>
+
+                        <label className='flex flex-col gap-1 w-[250px]'>
+                            Value (%)
+                            <input type='number' min={1} max={99} value={form.value} className='p-2 rounded-md border border-white/10' onChange={(e) => setForm({ ...form, value: Number(e.target.value)})} />
+                        </label>
+
+                        <label className='flex flex-col gap-1 w-[250px]'>
+                            From
+                            <input type='datetime-local' value={String(form.startTime)} className='p-2 rounded-md border border-white/10' onChange={(e) => setForm({ ...form, startTime: e.target.value })} />
+                        </label>
+
+                        <label className='flex flex-col gap-1 w-[250px]'>
+                            To
+                            <input type='datetime-local' value={String(form.endTime)} className='p-2 rounded-md border border-white/10' onChange={(e) => setForm({ ...form, endTime: e.target.value })} />
+                        </label>
+                    </div>
+
+                    <div className='grid grid-cols-2 gap-4'>
+                        <button type='submit' className='button-add !rounded-md !text-sm !px-3 !py-2'><span>Save</span></button>
+                        <button type='button' className='button-remove !rounded-md !text-sm !px-3 !py-2' onClick={close}><span>Cancel</span></button>
+                    </div>
+                </div>
+            </form>
         </motion.div>,
         document.body
     )
@@ -475,10 +583,68 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
     )
 }
 
+function RenderManageDiscountsView({ products, categories, discounts, setDiscounts, goBack }: { products: Product[], categories: Category[], discounts: Discount[], setDiscounts: Dispatch<SetStateAction<Discount[]>>, goBack: () => void }): ReactElement {
+    const [showDiscountForm, setShowDiscountForm] = useState<boolean>(false);
+    const [deletingId, setDeletingId] = useState<number | null>(null);
+
+    const handleDisable = async () => {
+        try {
+            const resp = await ShopService.disableDiscount(deletingId!)
+            setDiscounts(discounts.filter(d => d.id !== deletingId))
+            toast.success('Discount disabled successfully');
+        }
+        catch {
+            toast.error('Failed to disable discount');
+        }
+        finally {
+            setDeletingId(null);
+        }
+    }
+
+    return (
+        <div className='w-full h-full relative'>
+            <div className='w-full absolute top-0 left-0 flex justify-between px-5'>
+                <button
+                    type='button'
+                    onClick={goBack}
+                    className='border-2 border-white/20 py-2 px-6 rounded-md text-white/80 hover:bg-primary-cyan/5 hover:border-primary-cyan/20 cursor-pointer'
+                >
+                    <span className='flex gap-2 items-center'><ArrowLeft />HUB</span>
+                </button>
+                <button
+                    type='button'
+                    onClick={() => setShowDiscountForm(true)}
+                    className='border-2 border-white/20 py-2 px-6 rounded-md text-white/80 hover:bg-primary-cyan/5 hover:border-primary-cyan/20 cursor-pointer'
+                >
+                    <span className='flex gap-2 items-center'><Plus />New discount</span>
+                </button>
+            </div>
+
+            <div className='text-white/80'>
+                <h2 className='text-2xl text-center my-4'>Manage discounts</h2>
+                <div className='grid grid-cols-2 gap-2 w-[80%] mx-auto'>
+                    { discounts.map(d => (
+                        <div key={d.id} className='bg-gray-secondary p-4 rounded-xl flex flex-col gap-4 relative group hover:border-1 hover:border-primary-cyan'>
+                            <Trash2 size={18} className='absolute top-1.5 right-1.5 hidden cursor-pointer hover:text-primary-red group-hover:block' onClick={() => setDeletingId(d.id)} />
+                            <span className='font-semibold text-center'>{`${d.value}% off for ${d.appliesTo === 'CATEGORY' ? `all ${d.targetName.toLowerCase()}(s)` : d.targetName}`}</span>
+                            <span className='flex items-center justify-center gap-2'><Calendar size={18} /> {formatDateTime(d.startTime)} - {formatDateTime(d.endTime)}</span>
+                        </div>
+                    )) }
+                </div>
+            </div>
+            <AnimatePresence mode='wait'>
+                { deletingId && <DisableDiscountModal close={() => setDeletingId(null)} disableDiscount={handleDisable} /> }
+                { showDiscountForm && <DiscountForm products={products} categories={categories} setDiscounts={setDiscounts} close={() => setShowDiscountForm(false)}/> }
+            </AnimatePresence>
+        </div>
+    )
+}
+
 export default function ManageProductsPage() {
     const [products, setProducts] = useState<Product[]>([])
     const [brands, setBrands] = useState<Brand[]>([])
     const [categories, setCategories] = useState<Category[]>([])
+    const [discounts, setDiscounts] = useState<Discount[]>([])
     const [loading, setLoading] = useState<boolean>(false)
     const [params, setParams] = useSearchParams()
     const user: LoginResponse | null = useAuthStore(state => state.user)
@@ -494,15 +660,17 @@ export default function ManageProductsPage() {
 
     useEffect(() => {
         const fetchData = async () => {
-            const [brands, categories, products] = await Promise.all([
+            const [brands, categories, products, discounts] = await Promise.all([
                 ShopService.fetchBrands(),
                 ShopService.fetchCategories(),
-                ShopService.fetchProductList()
+                ShopService.fetchProductList(),
+                ShopService.fetchRelevantDiscounts()
             ])
 
             setBrands(brands)
             setCategories(categories)
             setProducts(products)
+            setDiscounts(discounts)
             setLoading(false)
         }
 
@@ -534,7 +702,7 @@ export default function ManageProductsPage() {
                                 </button>
                                 <button
                                     type='button'
-                                    onClick={() => handleChangeView('new-product')}
+                                    onClick={() => handleChangeView('discounts')}
                                     className='menu-tile'
                                 >
                                     <BadgeDollarSign size={25} />
@@ -545,10 +713,8 @@ export default function ManageProductsPage() {
                         </div>
                     ) : view === 'stock' ? (
                         <RenderManageProductsView products={products} setProducts={setProducts} brands={brands} categories={categories} goBack={() => handleChangeView(null)} />
-                    ) : view === 'new-product' ? (
-                        <RenderView title='New product' content={<></>} goBack={() => handleChangeView(null)} />
-                    ) : view === 'edit-product' && (
-                        <RenderView title='Manage products' content={<></>} goBack={() => handleChangeView(null)} />
+                    ) : view === 'discounts' && (
+                        <RenderManageDiscountsView products={products} categories={categories} discounts={discounts} setDiscounts={setDiscounts} goBack={() => handleChangeView(null)} />
                     )
                 ) : (
                     <span>Loading...</span>

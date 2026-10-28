@@ -7,14 +7,11 @@ import OrderProductRow from './OrderProductRow.tsx'
 import OrderService from '../services/orderService.ts'
 import formatPrice from '../utils/formatPrice.ts'
 import StripePaymentForm from './StripePaymentForm.tsx'
+import formatDateTime from "../utils/formatDateTime.ts";
 
 export default function OrderDetails({ order: initialOrder, products, close, isManageInstance, setOrders }: { order: OrderDTO; products: Map<number, Product>; close: () => void, isManageInstance?: boolean; setOrders?: Dispatch<SetStateAction<OrderDTO[] | null>> }): ReactElement {
     const [paymentOrderState, setPaymentOrderState] = useState<OrderState | null>(null)
     const order = paymentOrderState ? { ...initialOrder, state: paymentOrderState } : initialOrder
-
-    const getDateString = (date: Date): string => {
-        return ((date as unknown) as string).slice(0, 10).replaceAll('-', '. ') + '. - ' + ((date as unknown) as string).slice(11).split('.')[0]
-    }
 
     const updateOrderState = useCallback((state: OrderState) => {
         setPaymentOrderState(state)
@@ -76,17 +73,17 @@ export default function OrderDetails({ order: initialOrder, products, close, isM
                                 <h3 className='font-semibold text-md text-center my-2'>Order details</h3>
                                 <div className='grid grid-cols-2 max-h-[40dvh] w-[20dvw] min-w-[400px] overflow-y-auto order-items-container px-2'>
                                     <span>Created at</span>
-                                    <span className='text-right'>{getDateString(order.createdAt)}</span>
+                                    <span className='text-right'>{formatDateTime(order.createdAt)}</span>
                                     { order.paidAt &&
                                         <>
                                             <span>Paid at</span>
-                                            <span className='text-right'>{getDateString(order.paidAt)}</span>
+                                            <span className='text-right'>{formatDateTime(order.paidAt)}</span>
                                         </>
                                     }
                                     { order.completedAt &&
                                         <>
                                             <span>Completed at</span>
-                                            <span className='text-right'>{getDateString(order.completedAt)}</span>
+                                            <span className='text-right'>{formatDateTime(order.completedAt)}</span>
                                         </>
                                     }
 

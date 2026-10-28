@@ -207,6 +207,16 @@ export type OrderResponseDTO = {
     cartDto: Cart
 }
 
+export type Discount = {
+    id: number
+    value: number
+    appliesTo: string
+    startTime: Date
+    endTime: Date
+    targetId: number
+    targetName: string
+}
+
 /* PAYMENT */
 export type PaymentStatus = 'PENDING' | 'SUCCESSFUL' | 'FAILED' | null
 
@@ -240,4 +250,12 @@ export type ProductForm = {
     description: string,
     price: number,
     stock: number
+}
+
+export type DiscountForm = {
+    value: number,
+    type: 'PRODUCT' | 'CATEGORY',
+    targetId: number | null,
+    startTime: string | null
+    endTime: string | null
 }

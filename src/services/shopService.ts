@@ -1,4 +1,4 @@
-import type { Brand, Category, Product, ProductDTO, ProductForm, ProductPage } from '../types/types.ts'
+import type { Brand, Category, Discount, DiscountForm, Product, ProductDTO, ProductForm, ProductPage } from '../types/types.ts'
 import authFetch from "../utils/authFetch.ts";
 
 const API_URL = import.meta.env.VITE_API_URL
@@ -112,6 +112,43 @@ const toggleFeatured = async (id: number): Promise<Product> => {
     return await response.json()
 }
 
+const fetchRelevantDiscounts = async (): Promise<Discount[]> => {
+    const response: Response = await authFetch('/discount')
+
+    if (!response.ok) throw Error('Unable to fetch discounts from API')
+
+    return await response.json()
+}
+
+const disableDiscount = async (id: number): Promise<void> => {
+    const response: Response = await authFetch(`/discount/disable?discountId=${id}`, { method: 'POST' })
+
+    if (!response.ok) throw Error('Unable to disable discount')
+}
+
+const createDiscount = async (form: DiscountForm): Promise<Discount> => {
+    const startDate = new Date(form.startTime!)
+    const endDate = new Date(form.endTime!)
+    const active = startDate.getTime() <= Date.now() && endDate.getTime() > Date.now()
+
+    const response: Response = await authFetch(`/discount/new`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+           value: form.value,
+           appliesTo: form.type,
+           target: form.targetId,
+           startTime: startDate,
+           endTime: endDate,
+           active: active
+        })
+    })
+
+    if (!response.ok) throw Error(await response.text())
+
+    return await response.json()
+}
+
 const ShopService = {
     fetchBrands,
     fetchCategories,
@@ -123,6 +160,9 @@ const ShopService = {
     updateProduct,
     deleteProduct,
     toggleFeatured,
+    fetchRelevantDiscounts,
+    disableDiscount,
+    createDiscount,
 }
 
 export default ShopService
