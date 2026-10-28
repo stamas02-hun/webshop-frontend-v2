@@ -44,7 +44,7 @@ function App() {
                         <Route path='order' element={<PostOrderPage />} />
                         <Route path='my-orders' element={<UserOrdersPage />} />
                         <Route path='manage-orders' element={<ManageOrdersPage />} />
-                        <Route path='manage-products' element={<ManageProductsPage />} />
+                        <Route path='worker-hub' element={<ManageProductsPage />} />
                     </Route>
                 </Routes>
             </BrowserRouter>

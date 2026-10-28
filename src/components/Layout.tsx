@@ -64,7 +64,7 @@ export default function Layout({ ref }: { ref: RefObject<HTMLDivElement | null> 
                         { hasWorkerRole && <MenuDropdown
                             label={'Worker HUB'}
                             items={[
-                                { title: 'Dashboard', url: '' },
+                                { title: 'Dashboard', url: '/worker-hub' },
                                 { title: 'Manage products', url: '' },
                                 { title: 'Manage discounts', url: '' },
                                 { title: 'Manage orders', url: '/manage-orders?state=PAID' }

@@ -338,7 +338,7 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
                     onClick={goBack}
                     className='border-2 border-white/20 py-2 px-6 rounded-md text-white/80 hover:bg-primary-cyan/5 hover:border-primary-cyan/20 cursor-pointer'
                 >
-                    <span className='flex gap-2 items-center'><ArrowLeft />Go back</span>
+                    <span className='flex gap-2 items-center'><ArrowLeft />HUB</span>
                 </button>
                 <button
                     type='button'
@@ -526,7 +526,7 @@ export default function ManageProductsPage() {
                                 </button>
                                 <button
                                     type='button'
-                                    onClick={() => handleChangeView('edit-product')}
+                                    onClick={() => navigate('/manage-orders?state=PAID')}
                                     className='menu-tile'
                                 >
                                     <Package size={25} />

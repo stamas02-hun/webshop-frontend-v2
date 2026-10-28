@@ -1,7 +1,7 @@
 import { type ReactElement, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
-import { ArrowRight, BanknoteArrowDown, BanknoteCheck, Check, ClockAlert, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BanknoteArrowDown, BanknoteCheck, Check, ClockAlert, X } from 'lucide-react'
 import OrderService from '../services/orderService.ts'
 import ShopService from '../services/shopService.ts'
 import { useAuthStore } from '../stores/authStore.ts'
@@ -83,40 +83,52 @@ export default function ManageOrdersPage(): ReactElement {
     return (
         <>
             { hasPermission ?
-                <div className='w-[80dvw]'>
-                    <div className='flex flex-col gap-4'>
-                        <h2 className='text-4xl text-white/80 text-center mt-4'>Manage orders</h2>
-                        <div className='flex gap-2 flex-nowrap'>
-                            { ORDER_STATES.map((state) =>
-                                <div
-                                    key={state}
-                                    onClick={() => {
-                                        if (stateFilter === state) return
-                                        setOrders(null)
-                                        changeStateFilter(state as OrderState)
-                                    }}
-                                    className={`relative flex items-center justify-center gap-2 bg-gray-secondary w-full text-center rounded-md border-2 text-white/80 px-0 py-4 select-none cursor-pointer hover:bg-primary-cyan/5 hover:border-secondary-cyan/30 ${state === stateFilter ? '!border-primary-cyan bg-primary-cyan/10 font-semibold' : 'border-gray-secondary-hover'}`}
-                                >
-                                    { ORDER_STATE_ICONS.get(state) }
-                                    { state.replaceAll('_', ' ') }
-                                    { state === stateFilter && orders && <span className='text-white/50 text-nowrap font-thin'>({orders.length})</span> }
-                                    { state === stateFilter && loading &&
-                                        <div onClick={(e) => e.stopPropagation()} className='absolute w-full h-full flex items-center justify-center bg-white/30 cursor-not-allowed'>
-                                            <LoadingSpinner />
-                                        </div>
-                                    }
-                                </div>
-                            )}
-                        </div>
+                <div className='relative w-full flex flex-col items-center'>
+                    <div className='w-full absolute top-0 left-0 flex justify-between px-5'>
+                        <button
+                            type='button'
+                            onClick={() => navigate('/worker-hub')}
+                            className='border-2 border-white/20 py-2 px-6 rounded-md text-white/80 hover:bg-primary-cyan/5 hover:border-primary-cyan/20 cursor-pointer'
+                        >
+                            <span className='flex gap-2 items-center'><ArrowLeft />HUB</span>
+                        </button>
+                    </div>
+                    <div className='w-[80dvw]'>
 
-                        <div className='flex flex-col items-center w-full'>
-                            { !loading && orders.length > 0 && orders.map((o: OrderDTO) =>
-                                <OrderCard key={o.orderId} order={o} productMap={productMap} openDetails={() => changeOrderFilter(o.orderId)} />
-                            )}
-                            { !loading && productMap && orderFilter &&
-                                <OrderDetails order={orderFilter} products={productMap} close={() => changeOrderFilter(null)} isManageInstance={true} setOrders={setOrders} />
-                            }
-                            { !loading && orders.length === 0 && <p className='text-center my-5 text-orange-400/70'>No orders within state {stateFilter.replaceAll('-', ' ')}</p> }
+                        <div className='flex flex-col gap-4'>
+                            <h2 className='text-4xl text-white/80 text-center mt-4'>Manage orders</h2>
+                            <div className='flex gap-2 flex-nowrap'>
+                                { ORDER_STATES.map((state) =>
+                                    <div
+                                        key={state}
+                                        onClick={() => {
+                                            if (stateFilter === state) return
+                                            setOrders(null)
+                                            changeStateFilter(state as OrderState)
+                                        }}
+                                        className={`relative flex items-center justify-center gap-2 bg-gray-secondary w-full text-center rounded-md border-2 text-white/80 px-0 py-4 select-none cursor-pointer hover:bg-primary-cyan/5 hover:border-secondary-cyan/30 ${state === stateFilter ? '!border-primary-cyan bg-primary-cyan/10 font-semibold' : 'border-gray-secondary-hover'}`}
+                                    >
+                                        { ORDER_STATE_ICONS.get(state) }
+                                        { state.replaceAll('_', ' ') }
+                                        { state === stateFilter && orders && <span className='text-white/50 text-nowrap font-thin'>({orders.length})</span> }
+                                        { state === stateFilter && loading &&
+                                            <div onClick={(e) => e.stopPropagation()} className='absolute w-full h-full flex items-center justify-center bg-white/30 cursor-not-allowed'>
+                                                <LoadingSpinner />
+                                            </div>
+                                        }
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className='flex flex-col items-center w-full'>
+                                { !loading && orders.length > 0 && orders.map((o: OrderDTO) =>
+                                    <OrderCard key={o.orderId} order={o} productMap={productMap} openDetails={() => changeOrderFilter(o.orderId)} />
+                                )}
+                                { !loading && productMap && orderFilter &&
+                                    <OrderDetails order={orderFilter} products={productMap} close={() => changeOrderFilter(null)} isManageInstance={true} setOrders={setOrders} />
+                                }
+                                { !loading && orders.length === 0 && <p className='text-center my-5 text-orange-400/70'>No orders within state {stateFilter.replaceAll('-', ' ')}</p> }
+                            </div>
                         </div>
                     </div>
                 </div> :
