@@ -71,7 +71,7 @@ const createProduct = async (form: ProductForm): Promise<Product> => {
     return await response.json()
 }
 
-const updateProduct = async (form: ProductForm): Promise<void> => {
+const updateProduct = async (form: ProductForm): Promise<Product> => {
     const response: Response = await authFetch(`/shop/edit-product`, {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
@@ -149,6 +149,33 @@ const createDiscount = async (form: DiscountForm): Promise<Discount> => {
     return await response.json()
 }
 
+const uploadProductPictures = async (pictures: File[], productId: number): Promise<Product> => {
+    const formData = new FormData()
+
+    for (const picture of pictures) {
+        formData.append('pictures', picture)
+    }
+
+    const uploadResponse: Response = await authFetch('/pictures/upload', {
+        method: 'POST',
+        body: formData,
+    })
+
+    if (!uploadResponse.ok) throw Error(`Unable to upload picture${pictures.length == 1 ? '' : 's'}`)
+
+    const pictureIds: number[] = await uploadResponse.json()
+
+    const setResponse: Response = await authFetch(`/shop/set-products-pictures?productId=${productId}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(pictureIds),
+    })
+
+    if (!setResponse.ok) throw Error(`Failed to update product's pictures`)
+
+    return await setResponse.json()
+}
+
 const ShopService = {
     fetchBrands,
     fetchCategories,
@@ -163,6 +190,7 @@ const ShopService = {
     fetchRelevantDiscounts,
     disableDiscount,
     createDiscount,
+    uploadProductPictures,
 }
 
 export default ShopService

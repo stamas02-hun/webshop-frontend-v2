@@ -1,4 +1,4 @@
-import { type Dispatch, type ReactElement, type SetStateAction, type SubmitEvent, useEffect, useMemo, useState } from 'react'
+import { type ChangeEvent, type Dispatch, type ReactElement, type SetStateAction, type SubmitEvent, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
@@ -103,7 +103,7 @@ function AddStockForm({ close, product, setProducts }: { close: () => void, prod
     )
 }
 
-function ProductForm({ brands, categories, products, setProducts, editingId, close }: { brands: Brand[], categories: Category[], products: Product[], setProducts: Dispatch<SetStateAction<Product[]>>, editingId: number | null, close: () => void }): ReactElement {
+function ProductForm({ brands, categories, products, setProducts, editingId, close, setPictureFormTarget }: { brands: Brand[], categories: Category[], products: Product[], setProducts: Dispatch<SetStateAction<Product[]>>, editingId: number | null, close: () => void, setPictureFormTarget: Dispatch<SetStateAction<Product | null>> }): ReactElement {
     const [form, setForm] = useState<ProductForm>(() => getInitialProductForm(products, categories, editingId))
     const [submitting, setSubmitting] = useState<boolean>(false)
 
@@ -112,18 +112,25 @@ function ProductForm({ brands, categories, products, setProducts, editingId, clo
     const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault()
         setSubmitting(true)
+        let newProduct: Product
 
         try {
             if (editingId === null) {
-                await ShopService.createProduct(form)
+                newProduct = await ShopService.createProduct(form)
                 toast.success('Product created successfully')
             } else {
                 console.log(form)
-                await ShopService.updateProduct(form)
+                newProduct = await ShopService.updateProduct(form)
                 toast.success('Product updated successfully')
             }
 
-            setProducts(await ShopService.fetchProductList())
+            if (!editingId) {
+                setProducts(prev => [ ...prev, newProduct ])
+                setPictureFormTarget(newProduct)
+            } else {
+                setProducts(prev => prev.map((p: Product) =>  p.id === editingId ? newProduct : p ))
+            }
+
             close()
         } catch (error) {
             toast.error(`Failed to ${editingId === null ? 'create' : 'update'} product: ${(error as Error).message}`)
@@ -207,6 +214,64 @@ function ProductForm({ brands, categories, products, setProducts, editingId, clo
                 <div className='flex gap-4'>
                     <button type='submit' disabled={submitting} className='button-add !rounded-md !text-sm !px-3 !py-2'><span>{submitting ? 'Saving...' : editingId === null ? 'Create product' : 'Update product'}</span></button>
                     <button type='button' onClick={close} className='button-remove !rounded-md !text-sm !px-3 !py-2'><span>Cancel</span></button>
+                </div>
+            </form>
+        </motion.div>,
+        document.body
+    )
+}
+
+function PictureForm({ product, close, setProducts }: { product: Product, close: () => void, setProducts: Dispatch<SetStateAction<Product[]>> }): ReactElement {
+    const [pictures, setPictures] = useState<File[]>([])
+
+    const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault()
+        const newProduct: Product = await ShopService.uploadProductPictures(pictures, product.id)
+        setProducts(prev => prev.map((p: Product) =>  p.id === product.id ? newProduct : p ))
+        toast.success(`Pictures uploaded successfully for ${newProduct.brandName} ${newProduct.name}`)
+        close()
+    }
+
+    const handlePictureChange = (e: ChangeEvent<HTMLInputElement>): void => {
+        if (e.target.files && e.target.files[0]) {
+            const newPictures: File[] = []
+
+            for (const file of e.target.files) {
+                newPictures.push(file)
+            }
+
+            setPictures(newPictures)
+        }
+    }
+
+    return createPortal(
+        <motion.div
+            initial={{ scale: 0.98, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.98, opacity: 0 }}
+            transition={{ ease: 'easeInOut' }}
+            className='fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4'
+            onClick={close}
+        >
+            <form className='px-6 py-4 flex flex-col gap-4 bg-gray-secondary border border-primary-cyan rounded-xl w-full max-w-[600px] text-white/80' onClick={event => event.stopPropagation()} onSubmit={handleSubmit}>
+                <div className='flex justify-between items-center'>
+                    <h2 className='text-xl font-semibold'>Upload pictures</h2>
+                    <button type='button' onClick={close} aria-label='Close picture form' className='hover:text-primary-red cursor-pointer'><X /></button>
+                </div>
+
+                <div className='h-px w-full bg-gradient-to-r from-transparent via-primary-cyan to-transparent' />
+
+                <span>Click below to choose pictures for {product.brandName} {product.name}</span>
+
+                <input
+                    type='file'
+                    multiple
+                    onChange={handlePictureChange}
+                    className='form-input-sm cursor-pointer'
+                />
+
+                <div className='flex'>
+                    <button className='button-add !rounded-md !text-sm !px-3 !py-2'><span>Upload</span></button>
                 </div>
             </form>
         </motion.div>,
@@ -376,6 +441,7 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
     const [showStockForm, setShowStockForm] = useState<boolean>(false)
     const [showProductForm, setShowProductForm] = useState<boolean>(false)
     const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false)
+    const [pictureFormTarget, setPictureFormTarget] = useState<Product | null>(null)
     const [editingId, setEditingId] = useState<number | null>(null)
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
 
@@ -575,8 +641,9 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
             </div>
             <AnimatePresence mode='wait'>
                 { showStockForm && <AddStockForm key='stock-form' close={() => setShowStockForm(false)} product={selectedProduct!} setProducts={setProducts} /> }
-                { showProductForm && <ProductForm brands={brands} categories={categories} products={products} setProducts={setProducts} editingId={editingId} close={closeProductForm} /> }
+                { showProductForm && <ProductForm brands={brands} categories={categories} products={products} setProducts={setProducts} editingId={editingId} close={closeProductForm} setPictureFormTarget={setPictureFormTarget} /> }
                 { showDeleteModal && <DeleteModal product={selectedProduct} close={closeDeleteModal} deleteProduct={handleDeleteProduct} /> }
+                { pictureFormTarget && <PictureForm product={pictureFormTarget} close={() => setPictureFormTarget(null)} setProducts={setProducts} /> }
             </AnimatePresence>
 
         </div>
