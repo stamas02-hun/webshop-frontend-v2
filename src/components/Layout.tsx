@@ -65,8 +65,8 @@ export default function Layout({ ref }: { ref: RefObject<HTMLDivElement | null> 
                             label={'Worker HUB'}
                             items={[
                                 { title: 'Dashboard', url: '/worker-hub' },
-                                { title: 'Manage products', url: '' },
-                                { title: 'Manage discounts', url: '' },
+                                { title: 'Manage products', url: '/worker-hub?view=stock' },
+                                { title: 'Manage discounts', url: '/worker-hub?view=discounts' },
                                 { title: 'Manage orders', url: '/manage-orders?state=PAID' }
                             ]}
                         /> }
