@@ -42,7 +42,7 @@ export default function UserOrders (): ReactElement {
 
         let ignore = false
 
-        OrderService.fetchUserOrders(userId)
+        OrderService.fetchUserOrders()
             .then((resp) => {
                 console.log(resp)
                 if (!ignore) setOrders(resp)
