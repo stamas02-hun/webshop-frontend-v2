@@ -181,6 +181,9 @@ export default function ProductPage(): ReactElement {
                                 <p>Stock</p>
                                 <p>{product.stock}</p>
 
+                                <p>Description</p>
+                                <p>{product.description}</p>
+
                                 <p>{product.discount ? 'Original price' : 'Price'}</p>
                                 <p className={`${!product.discount ? 'font-semibold text-xl' : 'text-white/40 line-through'}`}>{product.price}$</p>
 
@@ -198,15 +201,21 @@ export default function ProductPage(): ReactElement {
                                     <button onClick={handleAddToCart} className='button-add !rounded-md !px-10 !py-2 !w-fit flex gap-4'>
                                         <span className='flex gap-2'><ShoppingCartPlus /> Add to cart</span>
                                         <div className='flex items-center quantity-input'>
-                                            <Minus onClick={(e) => {
-                                                e.stopPropagation()
-                                                setQuantity(prev => prev > 1 ? prev - 1 : 1)
-                                            }} />
+                                            <Minus
+                                                className='text-white/70 hover:text-white hover:scale-110'
+                                                onClick={(e) => {
+                                                    e.stopPropagation()
+                                                    setQuantity(prev => prev > 1 ? prev - 1 : 1)
+                                                }}
+                                            />
                                             <input type='number' min={1} max={product.stock} className='w-[40px] text-center' value={quantity} onChange={(e) => setQuantity(parseInt(e.target.value))} />
-                                            <Plus onClick={(e) => {
-                                                e.stopPropagation()
-                                                setQuantity(prev => prev < product.stock ? prev + 1 : prev)
-                                            }} />
+                                            <Plus
+                                                className='text-white/70 hover:text-white hover:scale-110'
+                                                onClick={(e) => {
+                                                    e.stopPropagation()
+                                                    setQuantity(prev => prev < product.stock ? prev + 1 : prev)
+                                                }}
+                                            />
                                         </div>
                                     </button>
                                 </div>
