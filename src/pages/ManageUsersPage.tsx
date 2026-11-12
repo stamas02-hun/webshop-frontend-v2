@@ -1,5 +1,5 @@
 import { type MouseEvent, type ReactElement, useEffect, useMemo, useState } from 'react'
-import type { UserDTO } from '../types/types.ts'
+import type { OrderDTO, Product, UserDTO } from '../types/types.ts'
 import { History, Mail, Trash, User, X } from 'lucide-react'
 import AuthService from '../services/authService.ts'
 import Searchbar from '../components/Searchbar.tsx'
@@ -7,17 +7,69 @@ import PageControls from '../components/PageControls.tsx'
 import { AnimatePresence, motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import DeleteModal from '../components/DeleteModal.tsx'
+import { createPortal } from 'react-dom'
+import OrderService from '../services/orderService.ts'
+import LoadingSpinner from '../components/LoadingSpinner.tsx'
+import ShopService from '../services/shopService.ts'
+import OrderCard from '../components/OrderCard.tsx'
+import OrderDetails from '../components/OrderDetails.tsx'
+
+function RenderUserOrders({ close, user, productMap }: { close: () => void, user: UserDTO, productMap: Map<number, Product> }): ReactElement {
+    const [orders, setOrders] = useState<OrderDTO[] | null>(null)
+    const [selectedOrder, setSelectedOrder] = useState<OrderDTO | null>(null)
+
+    useEffect(() => {
+        OrderService.fetchOrdersByUser(user.id).then(r => setOrders(r))
+    }, [user]);
+
+    return createPortal(
+        <motion.div
+            initial={{ scale: 0.98, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.98, opacity: 0 }}
+            transition={{ ease: 'easeInOut' }}
+            className='fixed inset-0 z-[100] backdrop-blur-sm flex items-center justify-center p-4'
+            onClick={close}
+        >
+            <div className='px-6 py-4 flex flex-col gap-4 bg-gray-secondary border border-primary-cyan rounded-xl w-full max-w-[800px] max-h-[80dvh] text-white/80' onClick={(e) => e.stopPropagation()}>
+                <div className='flex justify-between items-center'>
+                    <h2 className='text-xl font-semibold'>{user.username}'s orders</h2>
+                    <button type='button' onClick={close} aria-label='Close delete modal' className='hover:text-primary-red cursor-pointer'><X /></button>
+                </div>
+
+                <div className='flex flex-col items-center gap-2 w-full overflow-y-auto'>
+                    {
+                        !orders ? <LoadingSpinner /> :
+                            orders.length > 0 ? orders.map(o => <OrderCard order={o} openDetails={(o) => {setSelectedOrder(o)}} productMap={productMap} />) :
+                                <p>No previous orders found</p>
+                    }
+                </div>
+            </div>
+
+            { selectedOrder &&
+                <div onClick={(e) => e.stopPropagation()}>
+                    <OrderDetails order={selectedOrder} products={productMap} close={() => setSelectedOrder(null)} />
+                </div>
+            }
+
+        </motion.div>,
+        document.body
+    )
+}
 
 export default function ManageUsersPage(): ReactElement {
     const [users, setUsers] = useState<UserDTO[]>([])
+    const [products, setProducts] = useState<Product[] | null>(null)
     const [search, setSearch] = useState<string>('')
     const [page, setPage] = useState(1)
     const [pageSize, setPageSize] = useState<number>(10)
     const [selectedUser, setSelectedUser] = useState<UserDTO | null>(null)
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState<boolean>(false)
+    const [showUserOrders, setShowUserOrders] = useState<boolean>(false)
 
     useEffect(() => {
         AuthService.fetchUsers().then(r => setUsers(r))
+        ShopService.fetchProductList().then(r => setProducts(r))
     }, [])
 
     const filteredUsers: UserDTO[] = useMemo(() => users ? users.filter((u: UserDTO) => `${u.id} ${u.username} ${u.email}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => a.id - b.id) : [], [users, search])
@@ -25,6 +77,8 @@ export default function ManageUsersPage(): ReactElement {
     const paginatedUsers: UserDTO[] = useMemo(() => filteredUsers ? filteredUsers.slice((page - 1) * pageSize, page * pageSize) : [], [filteredUsers, pageSize, page])
 
     const pageCount = useMemo(() => Math.ceil(filteredUsers.length / pageSize), [filteredUsers, pageSize])
+
+    const productMap: Map<number, Product> = useMemo(() => new Map(products && products.map(p => [p.id, p])), [products])
 
     const handleSetPageSize = (size: number) => {
         setPage(1)
@@ -100,7 +154,7 @@ export default function ManageUsersPage(): ReactElement {
                                         className='absolute inset-0 z-10 flex items-center justify-center gap-3 backdrop-blur-sm rounded-md'
                                         onClick={(e) => e.stopPropagation()}
                                     >
-                                        <button onClick={handleHistory} title='Order history' className='h-fit p-2 rounded-md bg-primary-cyan hover:bg-secondary-cyan'><History /></button>
+                                        <button onClick={() => setShowUserOrders(true)} title='Order history' className='h-fit p-2 rounded-md bg-primary-cyan hover:bg-secondary-cyan'><History /></button>
                                         <button onClick={() => setShowDeleteConfirmation(true)} title='Delete user' className='h-fit p-2 rounded-md bg-secondary-red hover:bg-primary-red'><Trash /></button>
                                         <button onClick={() => setSelectedUser(null)} title='Close' className='h-fit p-2 rounded-md bg-secondary-red hover:bg-primary-red'><X /></button>
                                     </motion.div>
@@ -129,6 +183,9 @@ export default function ManageUsersPage(): ReactElement {
                             </>
                         }
                     />
+                }
+                { showUserOrders &&
+                    <RenderUserOrders close={() => setShowUserOrders(false)} user={selectedUser!} productMap={productMap} />
                 }
             </AnimatePresence>
         </div>

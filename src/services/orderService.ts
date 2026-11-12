@@ -38,11 +38,20 @@ const postOrder = async (orderId: number): Promise<OrderDTO[]> => {
     return await response.json()
 }
 
+const fetchOrdersByUser = async (id: number): Promise<OrderDTO[]> => {
+    const response: Response = await authFetch(`/orders/users-orders?u=${id}`)
+
+    if (!response.ok) throw new Error(await response.text())
+
+    return await response.json()
+}
+
 const OrderService = {
     createOrder,
     fetchUserOrders,
     fetchOrdersByState,
-    postOrder
+    postOrder,
+    fetchOrdersByUser,
 }
 
 export default OrderService
