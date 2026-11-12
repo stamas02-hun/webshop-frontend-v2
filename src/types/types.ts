@@ -68,6 +68,15 @@ export type DropdownProps = {
     }[]
 }
 
+export type UserDTO = {
+    id: number,
+    username: string,
+    email: string,
+    //roles: Role[],
+    roles: { role: string }[],
+    addresses: Address[],
+}
+
 /* SHOP */
 type SubCategory = {
     id: number
@@ -89,6 +98,17 @@ export type Brand = {
         id: number
         path: string
     }
+}
+
+export type ProductDTO = {
+    id?: number,
+    categoryId: number,
+    subCategoryId: number,
+    brandId: number,
+    name: string,
+    description: string,
+    price: number,
+    stock: number
 }
 
 export type Product = {
@@ -196,6 +216,16 @@ export type OrderResponseDTO = {
     cartDto: Cart
 }
 
+export type Discount = {
+    id: number
+    value: number
+    appliesTo: string
+    startTime: Date
+    endTime: Date
+    targetId: number
+    targetName: string
+}
+
 /* PAYMENT */
 export type PaymentStatus = 'PENDING' | 'SUCCESSFUL' | 'FAILED' | null
 
@@ -217,4 +247,24 @@ export type LoadState = 'LOADING' | 'SUCCESS' | 'FAILED'
 
 export type LayoutContext = {
     scrollContainerRef: RefObject<HTMLDivElement | null>
+}
+
+/* FORMS */
+export type ProductForm = {
+    productId: number,
+    categoryId: number,
+    subCategoryId: number,
+    brandId: number,
+    name: string,
+    description: string,
+    price: number,
+    stock: number
+}
+
+export type DiscountForm = {
+    value: number,
+    type: 'PRODUCT' | 'CATEGORY',
+    targetId: number | null,
+    startTime: string | null
+    endTime: string | null
 }

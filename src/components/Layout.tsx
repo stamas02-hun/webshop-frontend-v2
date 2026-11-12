@@ -16,6 +16,7 @@ export default function Layout({ ref }: { ref: RefObject<HTMLDivElement | null> 
     const initShop = useShopStore(state => state.init)
     const shopStore = useShopStore()
     const hasWorkerRole = user?.roles.some(role => role.authority === 'ROLE_WORKER') ?? false
+    const hasAdminRole = user?.roles.some(role => role.authority === 'ROLE_ADMIN') ?? false
 
     useEffect(() => {
         AuthService.verify().then(user => {
@@ -64,12 +65,20 @@ export default function Layout({ ref }: { ref: RefObject<HTMLDivElement | null> 
                         { hasWorkerRole && <MenuDropdown
                             label={'Worker HUB'}
                             items={[
-                                { title: 'Dashboard', url: '' },
-                                { title: 'Manage products', url: '' },
-                                { title: 'Manage discounts', url: '' },
+                                { title: 'Dashboard', url: '/worker-hub' },
+                                { title: 'Manage products', url: '/worker-hub?view=stock' },
+                                { title: 'Manage discounts', url: '/worker-hub?view=discounts' },
                                 { title: 'Manage orders', url: '/manage-orders?state=PAID' }
                             ]}
                         /> }
+                        { hasAdminRole &&
+                            <MenuDropdown
+                                label={'Admin menu'}
+                                items={[
+                                    { title: 'Manage users', url: '/users' }
+                                ]}
+                            />
+                        }
                     </div>
                     <div className='flex items-center justify-end'>
                         <NavbarUserPanel menuStyle='menuitem'/>

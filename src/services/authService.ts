@@ -1,5 +1,5 @@
 import toast from 'react-hot-toast'
-import type { Address, LoginRequest, LoginResponse, RegisterRequest } from '../types/types.ts'
+import type { Address, LoginRequest, LoginResponse, RegisterRequest, UserDTO } from '../types/types.ts'
 import authFetch from '../utils/authFetch.ts'
 
 const API_URL = import.meta.env.VITE_API_URL
@@ -153,6 +153,28 @@ const deleteAddress = async (id: number): Promise<Address[]> => {
     throw Error(`Failed to delete address from API`)
 }
 
+const fetchUsers = async (): Promise<UserDTO[]> => {
+    const response: Response = await authFetch(`/users/all`)
+
+    if (!response.ok) throw Error(`Failed to fetch users from API`)
+
+    return await response.json()
+}
+
+const deleteUser = async (id: number): Promise<void> => {
+    const response: Response = await authFetch(`/users/delete?id=${id}`, { method: 'DELETE' })
+
+    if (!response.ok) throw Error(`Failed to delete user from API`)
+}
+
+const setRole = async (id: number, role: 'ROLE_ADMIN' | 'ROLE_WORKER', value: boolean): Promise<UserDTO> => {
+    const response: Response = await authFetch(`/users/${value ? 'grant' : 'revoke'}-role?id=${id}&role=${role}`, { method: 'POST' })
+
+    if (!response.ok) throw Error(await response.text())
+
+    return await response.json()
+}
+
 const AuthService = {
     login,
     register,
@@ -160,7 +182,10 @@ const AuthService = {
     updatePassword,
     fetchAddresses,
     saveAddress,
-    deleteAddress
+    deleteAddress,
+    fetchUsers,
+    deleteUser,
+    setRole,
 }
 
 export default AuthService

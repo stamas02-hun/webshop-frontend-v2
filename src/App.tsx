@@ -12,6 +12,8 @@ import PostOrderPage from './pages/PostOrderPage.tsx'
 import UserOrdersPage from './pages/UserOrdersPage.tsx'
 import ManageOrdersPage from './pages/ManageOrdersPage.tsx'
 import ManageProductsPage from './pages/ManageProductsPage.tsx'
+import ProductPage from './pages/ProductPage.tsx'
+import ManageUsersPage from './pages/ManageUsersPage.tsx'
 
 function App() {
     const [topOffset, setTopOffset] = useState(64)
@@ -44,7 +46,9 @@ function App() {
                         <Route path='order' element={<PostOrderPage />} />
                         <Route path='my-orders' element={<UserOrdersPage />} />
                         <Route path='manage-orders' element={<ManageOrdersPage />} />
-                        <Route path='manage-products' element={<ManageProductsPage />} />
+                        <Route path='worker-hub' element={<ManageProductsPage />} />
+                        <Route path='product' element={<ProductPage />} />
+                        <Route path='users' element={<ManageUsersPage />} />
                     </Route>
                 </Routes>
             </BrowserRouter>

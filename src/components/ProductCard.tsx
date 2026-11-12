@@ -1,12 +1,13 @@
 import type { Product } from '../types/types.ts'
-import { type ReactElement, useState } from 'react'
+import { type ChangeEvent, type MouseEvent, type ReactElement, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useAuthStore } from '../stores/authStore.ts'
 import CartService from '../services/cartService.ts'
 import LoadingSpinner from './LoadingSpinner.tsx'
-import { ArrowRight, Minus, Plus, ShoppingCart } from 'lucide-react'
+import { ArrowRight, BadgePercent, Minus, Plus, ShoppingCart } from 'lucide-react'
 import { useCartStore } from '../stores/cartStore.ts'
 import toast from 'react-hot-toast'
+import { Link } from 'react-router-dom'
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -18,7 +19,8 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
     const user = useAuthStore(state => state.user)
     const setCart = useCartStore(state => state.setCart)
 
-    const handleAddToCart = () => {
+    const handleAddToCart = (e: MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault()
         if (loading || product.stock === 0) return
         setLoading(true)
         CartService.addProductToCart(user ? user.id : null, product.id, amount).then((cart) => {
@@ -30,13 +32,14 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
         })
     }
 
-    const handleChangeAmount = (x: number) => {
+    const handleChangeAmount = (e: MouseEvent<SVGSVGElement> | ChangeEvent<HTMLInputElement>, x: number) => {
+        e.preventDefault()
         if (product.stock < x || x < 1 || !x) return
         setAmount(x)
     }
 
     return (
-        <div key={product.id} className='relative flex flex-col p-4 pb-20 rounded-xl bg-gray-secondary hover:bg-gray-secondary-hover w-[15vw] max-w-[250px]' onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+        <Link to={`/product?p=${product.id}`} key={product.id} className='relative flex flex-col p-4 pb-20 rounded-xl bg-gray-secondary hover:bg-gray-secondary-hover w-[15vw] max-w-[250px]' onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
             <div className='w-[100%] h-[200px] flex justify-center items-center'>
                 <motion.img
                     initial={{ scale: 1 }}
@@ -47,9 +50,10 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
                     alt={`Picture of ${product.name}`}
                 />
             </div>
+            { product.discount && <BadgePercent fill='#ff5252' size={28} className='absolute top-0 right-0 translate-y-1/3 -translate-x-1/3' /> }
             <div className='h-px w-full bg-gradient-to-r from-transparent mb-2 via-gray-400/20 to-transparent' />
             <span className='text-white font-bold text-center'>{product.brandName} {product.name}</span>
-            <span className='text-white/80 text-xl font-semibold text-center'>{product.price}$</span>
+            <span className='text-white my-2 font-semibold text-xl text-center'>{product.discount ? product.discountedPrice.toFixed(2) : product.price}$</span>
             <span className='text-white/60 text-sm text-center'>{product.stock} pcs</span>
             <div className='absolute inset-x-4 bottom-4'>
                 <button onMouseEnter={() => setButtonHover(true)} onMouseLeave={() => setButtonHover(false)} onClick={handleAddToCart} className={`button-add flex gap-4 h-[52px] items-center justify-center !rounded-md ${product.stock === 0 && 'button-disabled'}`}>
@@ -66,14 +70,17 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
                     <div
                         onMouseEnter={() => setButtonHover(false)} onMouseLeave={() => setButtonHover(true)}
                         className='buy-button-amount-container flex justify-center items-center hover:bg-black/50 p-2 rounded-xl'
-                        onClick={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                        }}
                     >
-                        <span className='hover:text-primary-cyan'><Minus onClick={() => handleChangeAmount(amount - 1)} /></span>
-                        <input className='w-[40px] text-center' type='number' onChange={(e) => handleChangeAmount(parseInt(e.target.value))} value={amount} />
-                        <Plus onClick={() => handleChangeAmount(amount + 1)}/>
+                        <span className='hover:text-primary-cyan'><Minus onClick={(e) => handleChangeAmount(e, amount - 1)} /></span>
+                        <input className='w-[40px] text-center' type='number' onClick={(e) => e.preventDefault()} onChange={(e) => handleChangeAmount(e, parseInt(e.target.value))} value={amount} />
+                        <span className='hover:text-primary-cyan'><Plus onClick={(e) => handleChangeAmount(e, amount + 1)}/></span>
                     </div>
                 </button>
             </div>
-        </div>
+        </Link>
     )
 }

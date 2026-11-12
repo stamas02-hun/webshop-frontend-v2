@@ -86,7 +86,7 @@ export default function ShoppingCartSidePanel() {
                             <div className='w-full px-4 text-gray-200'>
                                 <div className='grid mt-2 grid-cols-2 gap-2 items-center justify-between'>
                                     <span className='text-lg font-semibold'>Total</span>
-                                    <span className='text-lg text-right font-semibold'>{total}$</span>
+                                    <span className='text-lg text-right font-semibold'>{total?.toFixed(2)}$</span>
 
                                     <button onClick={handlePlaceOrder} className='button-add !rounded-xl'><span>Place order</span></button>
                                     <button onClick={handleClearCart} className={`button-remove !rounded-xl ${isClearInProgress && 'button-disabled flex justify-center'}`}>{isClearInProgress ? <div className='h-7 w-7'><LoadingSpinner /></div> : <span>Clear cart</span>}</button>

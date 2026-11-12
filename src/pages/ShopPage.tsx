@@ -63,7 +63,7 @@ export default function ShopPage(): ReactElement {
                 Browse products
             </h1>
 
-            <Searchbar search={search} setSearch={setSearch} />
+            <Searchbar search={search} setSearch={setSearch} placeHolder='Search products...' />
 
             <div className='grid grid-cols-[1fr_1fr_1fr_1fr_1fr] gap-4'>
                 { loadState === 'LOADING' ? (

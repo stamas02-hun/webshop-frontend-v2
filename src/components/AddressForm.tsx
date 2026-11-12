@@ -83,7 +83,7 @@ export default function AddressForm({ setOpen, setAddresses }: { setOpen: Dispat
                 transition={{ ease: 'easeInOut' }}
                 onClick={(e) => e.stopPropagation()}
                 onSubmit={handleSubmit}
-                className='flex flex-col items-center min-h-[200px] w-full max-w-[500px] rounded-2xl bg-gray-primary border border-primary-cyan p-6 text-gray-200 shadow-2xl'
+                className='flex flex-col items-center min-h-[200px] w-full max-w-[500px] rounded-2xl bg-gray-secondary border border-primary-cyan p-6 text-gray-200 shadow-2xl'
             >
                 <div className='my-4 flex flex-col items-center justify-center'>
                     <HousePlus size={35} />

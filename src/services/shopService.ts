@@ -1,4 +1,4 @@
-import type {Brand, Category, Product, ProductPage} from '../types/types.ts'
+import type { Brand, Category, Discount, DiscountForm, Product, ProductDTO, ProductForm, ProductPage } from '../types/types.ts'
 import authFetch from "../utils/authFetch.ts";
 
 const API_URL = import.meta.env.VITE_API_URL
@@ -59,13 +59,138 @@ const updateStock = async (productId: number, quantity: number): Promise<void> =
     if (!response.ok) throw Error('Unable to update product stock')
 }
 
+const createProduct = async (form: ProductForm): Promise<Product> => {
+    const response: Response = await authFetch(`/shop/new-product`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(getProductDTOFromForm(form)),
+    })
+
+    if (!response.ok) throw Error('Unable to create product')
+
+    return await response.json()
+}
+
+const updateProduct = async (form: ProductForm): Promise<Product> => {
+    const response: Response = await authFetch(`/shop/edit-product`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(getProductDTOFromForm(form)),
+    })
+
+    if (!response.ok) throw Error('Unable to update product details')
+
+    return await response.json()
+}
+
+const getProductDTOFromForm = (form: ProductForm): ProductDTO => {
+    return {
+        id: form.productId ? form.productId : undefined,
+        categoryId: form.categoryId,
+        subCategoryId: form.subCategoryId,
+        brandId: form.brandId,
+        name: form.name,
+        description: form.description,
+        price: form.price,
+        stock: form.stock,
+    }
+}
+
+const deleteProduct = async (id: number): Promise<Product> => {
+    const response: Response = await authFetch(`/shop/delete-product?productId=${id}`, { method: 'DELETE' })
+
+    if (!response.ok) throw Error('Unable to delete product from API')
+
+    return await response.json()
+}
+
+const toggleFeatured = async (id: number): Promise<Product> => {
+    const response: Response = await authFetch(`/shop/toggle-featured?productId=${id}`, { method: 'PUT' })
+
+    if (!response.ok) throw Error('Unable to toggle featured product')
+
+    return await response.json()
+}
+
+const fetchRelevantDiscounts = async (): Promise<Discount[]> => {
+    const response: Response = await authFetch('/discount')
+
+    if (!response.ok) throw Error('Unable to fetch discounts from API')
+
+    return await response.json()
+}
+
+const disableDiscount = async (id: number): Promise<void> => {
+    const response: Response = await authFetch(`/discount/disable?discountId=${id}`, { method: 'POST' })
+
+    if (!response.ok) throw Error('Unable to disable discount')
+}
+
+const createDiscount = async (form: DiscountForm): Promise<Discount> => {
+    const startDate = new Date(form.startTime!)
+    const endDate = new Date(form.endTime!)
+    const active = startDate.getTime() <= Date.now() && endDate.getTime() > Date.now()
+
+    const response: Response = await authFetch(`/discount/new`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+           value: form.value,
+           appliesTo: form.type,
+           target: form.targetId,
+           startTime: startDate,
+           endTime: endDate,
+           active: active
+        })
+    })
+
+    if (!response.ok) throw Error(await response.text())
+
+    return await response.json()
+}
+
+const uploadProductPictures = async (pictures: File[], productId: number): Promise<Product> => {
+    const formData = new FormData()
+
+    for (const picture of pictures) {
+        formData.append('pictures', picture)
+    }
+
+    const uploadResponse: Response = await authFetch('/pictures/upload', {
+        method: 'POST',
+        body: formData,
+    })
+
+    if (!uploadResponse.ok) throw Error(`Unable to upload picture${pictures.length == 1 ? '' : 's'}`)
+
+    const pictureIds: number[] = await uploadResponse.json()
+
+    const setResponse: Response = await authFetch(`/shop/set-products-pictures?productId=${productId}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(pictureIds),
+    })
+
+    if (!setResponse.ok) throw Error(`Failed to update product's pictures`)
+
+    return await setResponse.json()
+}
+
 const ShopService = {
     fetchBrands,
     fetchCategories,
     fetchProductPage,
     fetchProduct,
     fetchProductList,
-    updateStock
+    updateStock,
+    createProduct,
+    updateProduct,
+    deleteProduct,
+    toggleFeatured,
+    fetchRelevantDiscounts,
+    disableDiscount,
+    createDiscount,
+    uploadProductPictures,
 }
 
 export default ShopService

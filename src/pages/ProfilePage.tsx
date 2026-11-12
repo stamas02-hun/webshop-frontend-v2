@@ -183,7 +183,7 @@ function ManageAddressesComponent() {
                             exit={{ scale: 0.95 }}
                             transition={{ ease: 'easeInOut' }}
                             onClick={(e) => e.stopPropagation()}
-                            className='profile-settings-form max-h-[70vh] overflow-y-scroll'
+                            className='profile-settings-form !justify-start max-h-[70vh] overflow-y-scroll'
                         >
                             <button
                                 onClick={() => setFormOpen(true)}

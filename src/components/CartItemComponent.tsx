@@ -16,7 +16,7 @@ export default function CartItemComponent({ item, userId, setCart }: { item: Car
             </div>
             <div className='p-1 flex flex-col'>
                 <span className='text-gray-200'><span className='font-semibold'>{item.product.brandName}</span> {item.product.name}</span>
-                <span className='text-gray-200'>{item.quantity} x {item.product.discountedPrice ? item.product.discountedPrice : item.product.price}$</span>
+                <span className='text-gray-200'>{item.quantity} x {item.product.discountedPrice ? item.product.discountedPrice.toFixed(2) : item.product.price}$</span>
             </div>
             <div className='p-2'>
                 <span onClick={handleRemove} className='text-gray-200 hover:text-primary-red cursor-pointer'><X size={15}/></span>
