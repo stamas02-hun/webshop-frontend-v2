@@ -141,7 +141,8 @@
     margin: 0;
 }
 
-.buy-button-amount-container>input[type=number] {
+.buy-button-amount-container>input[type=number],
+.quantity-input>input[type=number] {
     -moz-appearance: textfield;
 }
 

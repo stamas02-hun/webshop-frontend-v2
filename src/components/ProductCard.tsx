@@ -7,6 +7,7 @@ import LoadingSpinner from './LoadingSpinner.tsx'
 import { ArrowRight, BadgePercent, Minus, Plus, ShoppingCart } from 'lucide-react'
 import { useCartStore } from '../stores/cartStore.ts'
 import toast from 'react-hot-toast'
+import { Link } from 'react-router-dom'
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -18,7 +19,8 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
     const user = useAuthStore(state => state.user)
     const setCart = useCartStore(state => state.setCart)
 
-    const handleAddToCart = () => {
+    const handleAddToCart = (e) => {
+        e.preventDefault()
         if (loading || product.stock === 0) return
         setLoading(true)
         CartService.addProductToCart(user ? user.id : null, product.id, amount).then((cart) => {
@@ -36,7 +38,7 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
     }
 
     return (
-        <div key={product.id} className='relative flex flex-col p-4 pb-20 rounded-xl bg-gray-secondary hover:bg-gray-secondary-hover w-[15vw] max-w-[250px]' onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+        <Link to={`/product?p=${product.id}`} key={product.id} className='relative flex flex-col p-4 pb-20 rounded-xl bg-gray-secondary hover:bg-gray-secondary-hover w-[15vw] max-w-[250px]' onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
             <div className='w-[100%] h-[200px] flex justify-center items-center'>
                 <motion.img
                     initial={{ scale: 1 }}
@@ -75,6 +77,6 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
                     </div>
                 </button>
             </div>
-        </div>
+        </Link>
     )
 }
