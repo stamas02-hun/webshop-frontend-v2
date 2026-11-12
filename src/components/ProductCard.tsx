@@ -1,5 +1,5 @@
 import type { Product } from '../types/types.ts'
-import { type ReactElement, useState } from 'react'
+import { type ChangeEvent, type MouseEvent, type ReactElement, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useAuthStore } from '../stores/authStore.ts'
 import CartService from '../services/cartService.ts'
@@ -19,7 +19,7 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
     const user = useAuthStore(state => state.user)
     const setCart = useCartStore(state => state.setCart)
 
-    const handleAddToCart = (e) => {
+    const handleAddToCart = (e: MouseEvent<HTMLButtonElement>) => {
         e.preventDefault()
         if (loading || product.stock === 0) return
         setLoading(true)
@@ -32,7 +32,8 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
         })
     }
 
-    const handleChangeAmount = (x: number) => {
+    const handleChangeAmount = (e: MouseEvent<SVGSVGElement> | ChangeEvent<HTMLInputElement>, x: number) => {
+        e.preventDefault()
         if (product.stock < x || x < 1 || !x) return
         setAmount(x)
     }
@@ -69,11 +70,14 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
                     <div
                         onMouseEnter={() => setButtonHover(false)} onMouseLeave={() => setButtonHover(true)}
                         className='buy-button-amount-container flex justify-center items-center hover:bg-black/50 p-2 rounded-xl'
-                        onClick={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                        }}
                     >
-                        <span className='hover:text-primary-cyan'><Minus onClick={() => handleChangeAmount(amount - 1)} /></span>
-                        <input className='w-[40px] text-center' type='number' onChange={(e) => handleChangeAmount(parseInt(e.target.value))} value={amount} />
-                        <span className='hover:text-primary-cyan'><Plus onClick={() => handleChangeAmount(amount + 1)}/></span>
+                        <span className='hover:text-primary-cyan'><Minus onClick={(e) => handleChangeAmount(e, amount - 1)} /></span>
+                        <input className='w-[40px] text-center' type='number' onClick={(e) => e.preventDefault()} onChange={(e) => handleChangeAmount(e, parseInt(e.target.value))} value={amount} />
+                        <span className='hover:text-primary-cyan'><Plus onClick={(e) => handleChangeAmount(e, amount + 1)}/></span>
                     </div>
                 </button>
             </div>

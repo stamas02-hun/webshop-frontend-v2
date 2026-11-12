@@ -106,7 +106,7 @@ function ImageViewer({ setOpenPicture, displayedPicturePath, product }: { setOpe
 }
 
 export default function ProductPage(): ReactElement {
-    const [params, setParams] = useSearchParams()
+    const [params] = useSearchParams()
     const [product, setProduct] = useState<Product | null>(null)
     const [displayedPicturePath, setDisplayedPicturePath] = useState<string | null>(null)
     const [openPicture, setOpenPicture] = useState<boolean>(false)
