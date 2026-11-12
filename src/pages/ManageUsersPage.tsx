@@ -1,6 +1,6 @@
 import { type MouseEvent, type ReactElement, useEffect, useMemo, useState } from 'react'
 import type { OrderDTO, Product, UserDTO } from '../types/types.ts'
-import { History, Mail, Trash, User, X } from 'lucide-react'
+import { History, Mail, Trash, User, UserShield, X } from 'lucide-react'
 import AuthService from '../services/authService.ts'
 import Searchbar from '../components/Searchbar.tsx'
 import PageControls from '../components/PageControls.tsx'
@@ -57,6 +57,67 @@ function RenderUserOrders({ close, user, productMap }: { close: () => void, user
     )
 }
 
+function RenderUserRoles({ close, user, updateUser }: { close: () => void, user: UserDTO, updateUser: (u: UserDTO) => void }) {
+    const [disabled, setDisabled] = useState<boolean>(false)
+    const hasAdminRole = user.roles.some(r => r.role === 'ROLE_ADMIN')
+    const hasWorkerRole = user.roles.some(r => r.role === 'ROLE_WORKER')
+
+    useEffect(() => console.log(user), [user])
+
+    const handleToggleRole = async (role: 'ROLE_WORKER' | 'ROLE_ADMIN', value: boolean): Promise<void> => {
+        if (disabled) return
+
+        setDisabled(true)
+
+        try {
+            const updatedUser = await AuthService.setRole(user.id, role, value)
+            toast.success(`Role ${role.replace('ROLE_', '').toLowerCase()} ${value ? 'granted to' : 'revoked from'} ${user.username}`)
+            updateUser(updatedUser)
+        } catch (e) {
+            toast.error((e as Error).message)
+        } finally {
+            setDisabled(false)
+        }
+    }
+
+    return createPortal(
+        <motion.div
+            initial={{ scale: 0.98, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.98, opacity: 0 }}
+            transition={{ ease: 'easeInOut' }}
+            className='fixed inset-0 z-[100] backdrop-blur-sm flex items-center justify-center p-4'
+            onClick={close}
+        >
+            <div className='px-6 py-4 flex flex-col gap-4 bg-gray-secondary border border-primary-cyan rounded-xl w-full max-w-[550px] max-h-[80dvh] text-white/80' onClick={(e) => e.stopPropagation()}>
+                <div className='flex justify-between items-center'>
+                    <h2 className='text-xl font-semibold'>{user.username}'s roles</h2>
+                    <button type='button' onClick={close} aria-label='Close delete modal' className='hover:text-primary-red cursor-pointer'><X /></button>
+                </div>
+
+                <div className="flex flex-col items-center gap-2 w-full overflow-y-auto">
+                    <div className='flex items-center gap-2'>
+                        <span className={`rounded-full h-[10px] w-[10px] border-2 ${hasWorkerRole ? 'border-primary-green bg-primary-green' : 'border-primary-red'}`} />
+                        <span>{hasWorkerRole ? 'Has worker role' : `Doesn't have worker role`}</span>
+                    </div>
+
+                    <div className='flex items-center gap-2'>
+                        <span className={`rounded-full h-[10px] w-[10px] border-2 ${hasAdminRole ? 'border-primary-green bg-primary-green' : 'border-primary-red'}`} />
+                        <span>{hasWorkerRole ? 'Has admin role' : `Doesn't have admin role`}</span>
+                    </div>
+                </div>
+
+                <div className='flex gap-2'>
+                    <button onClick={() => handleToggleRole('ROLE_WORKER', !hasWorkerRole)} className={`${disabled ? 'button-disabled' : hasWorkerRole ? 'button-remove' : 'button-add'} !rounded-md !text-sm !px-3 !py-2 text-nowrap`}><span>{hasWorkerRole ? 'Revoke' : 'Add'}  worker role</span></button>
+                    <button onClick={() => handleToggleRole('ROLE_ADMIN', !hasAdminRole)} className={`${disabled ? 'button-disabled' : hasAdminRole ? 'button-remove' : 'button-add'} !rounded-md !text-sm !px-3 !py-2 text-nowrap`}><span>{hasAdminRole ? 'Revoke' : 'Add'} admin role</span></button>
+                    <button onClick={close} className='button-remove !rounded-md !text-sm !px-3 !py-2 text-nowrap'><span>Close</span></button>
+                </div>
+            </div>
+        </motion.div>,
+        document.body,
+    )
+}
+
 export default function ManageUsersPage(): ReactElement {
     const [users, setUsers] = useState<UserDTO[]>([])
     const [products, setProducts] = useState<Product[] | null>(null)
@@ -66,6 +127,7 @@ export default function ManageUsersPage(): ReactElement {
     const [selectedUser, setSelectedUser] = useState<UserDTO | null>(null)
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState<boolean>(false)
     const [showUserOrders, setShowUserOrders] = useState<boolean>(false)
+    const [showUserRoles, setShowUserRoles] = useState<boolean>(false)
 
     useEffect(() => {
         AuthService.fetchUsers().then(r => setUsers(r))
@@ -111,6 +173,11 @@ export default function ManageUsersPage(): ReactElement {
         }
     }
 
+    const handleUpdateUser = (updatedUser: UserDTO) => {
+        setSelectedUser(updatedUser)
+        setUsers(prev => prev.map(u => u.id === updatedUser.id ? updatedUser : u))
+    }
+
     return (
         <div className='flex flex-col items-center w-dvw' onClick={() => setSelectedUser(null)}>
             <h1 className='text-4xl text-white my-4'>
@@ -151,6 +218,7 @@ export default function ManageUsersPage(): ReactElement {
                                         onClick={(e) => e.stopPropagation()}
                                     >
                                         <button onClick={() => setShowUserOrders(true)} title='Order history' className='h-fit p-2 rounded-md bg-primary-cyan hover:bg-secondary-cyan'><History /></button>
+                                        <button onClick={() => setShowUserRoles(true)} title='Manage roles' className='h-fit p-2 rounded-md bg-primary-cyan hover:bg-secondary-cyan'><UserShield /></button>
                                         <button onClick={() => setShowDeleteConfirmation(true)} title='Delete user' className='h-fit p-2 rounded-md bg-secondary-red hover:bg-primary-red'><Trash /></button>
                                         <button onClick={() => setSelectedUser(null)} title='Close' className='h-fit p-2 rounded-md bg-secondary-red hover:bg-primary-red'><X /></button>
                                     </motion.div>
@@ -182,6 +250,9 @@ export default function ManageUsersPage(): ReactElement {
                 }
                 { showUserOrders &&
                     <RenderUserOrders close={() => setShowUserOrders(false)} user={selectedUser!} productMap={productMap} />
+                }
+                { showUserRoles &&
+                    <RenderUserRoles close={() => setShowUserRoles(false)} user={selectedUser!} updateUser={handleUpdateUser} />
                 }
             </AnimatePresence>
         </div>

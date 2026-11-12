@@ -167,6 +167,14 @@ const deleteUser = async (id: number): Promise<void> => {
     if (!response.ok) throw Error(`Failed to delete user from API`)
 }
 
+const setRole = async (id: number, role: 'ROLE_ADMIN' | 'ROLE_WORKER', value: boolean): Promise<UserDTO> => {
+    const response: Response = await authFetch(`/users/${value ? 'grant' : 'revoke'}-role?id=${id}&role=${role}`, { method: 'POST' })
+
+    if (!response.ok) throw Error(await response.text())
+
+    return await response.json()
+}
+
 const AuthService = {
     login,
     register,
@@ -177,6 +185,7 @@ const AuthService = {
     deleteAddress,
     fetchUsers,
     deleteUser,
+    setRole,
 }
 
 export default AuthService

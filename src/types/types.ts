@@ -72,7 +72,8 @@ export type UserDTO = {
     id: number,
     username: string,
     email: string,
-    roles: Role[],
+    //roles: Role[],
+    roles: { role: string }[],
     addresses: Address[],
 }
 
