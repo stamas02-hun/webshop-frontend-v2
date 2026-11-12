@@ -98,10 +98,6 @@ export default function ManageUsersPage(): ReactElement {
         setSelectedUser(prev => (prev?.id ?? -1) === user.id ? null : user)
     }
 
-    const handleHistory = () => {
-        toast('Not yet implemented')
-    }
-
     const handleDeleteUser = async () => {
         try {
             await AuthService.deleteUser(selectedUser!.id)
