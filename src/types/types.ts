@@ -68,6 +68,14 @@ export type DropdownProps = {
     }[]
 }
 
+export type UserDTO = {
+    id: number,
+    username: string,
+    email: string,
+    roles: Role[],
+    addresses: Address[],
+}
+
 /* SHOP */
 type SubCategory = {
     id: number

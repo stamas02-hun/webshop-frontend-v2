@@ -14,6 +14,7 @@ import Searchbar from '../components/Searchbar.tsx'
 import SearchableSelect from '../components/SearchableSelect.tsx'
 import { AnimatePresence, motion } from 'framer-motion'
 import formatDateTime from '../utils/formatDateTime.ts'
+import DeleteModal from '../components/DeleteModal.tsx'
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -279,41 +280,6 @@ function PictureForm({ product, close, setProducts }: { product: Product, close:
     )
 }
 
-function DeleteModal({ product, close, deleteProduct }: { product: Product | null, close: () => void, deleteProduct: () => Promise<void> }): ReactElement {
-    return createPortal(
-        <motion.div
-            initial={{ scale: 0.98, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.98, opacity: 0 }}
-            transition={{ ease: 'easeInOut' }}
-            className='fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4'
-            onClick={close}
-        >
-            <div className='px-6 py-4 flex flex-col gap-4 bg-gray-secondary border border-primary-cyan rounded-xl w-full max-w-[600px] text-white/80' onClick={(e) => e.stopPropagation()}>
-                <div className='flex justify-between items-center'>
-                    <h2 className='text-xl font-semibold'>Delete product</h2>
-                    <button type='button' onClick={close} aria-label='Close product delete modal' className='hover:text-primary-red cursor-pointer'><X /></button>
-                </div>
-
-                <div className='h-[1px] w-full bg-gradient-to-r from-transparent via-primary-cyan to-transparent' />
-
-                <div className='flex flex-col items-center'>
-                    <img className='w-[100px] h-[100px]' src={`${API_URL}/pictures/?i=${product?.picturePathsSm[0]}`} alt={`Picture of ${product?.brandName} ${product?.name}`} />
-
-                    <p>Are you sure you want to remove the following product from the store?</p>
-                    <p>{product?.brandName} {product?.name}</p>
-
-                    <div className='flex gap-2'>
-                        <button type='button' onClick={deleteProduct} className='button-remove !rounded-md !text-sm !px-3 !py-2'><span>Delete</span></button>
-                        <button type='button' onClick={close} className='button-add !rounded-md !text-sm !px-3 !py-2'><span>Cancel</span></button>
-                    </div>
-                </div>
-            </div>
-        </motion.div>,
-        document.body
-    )
-}
-
 function DisableDiscountModal({ close, disableDiscount }: { close: () => void, disableDiscount: () => void }): ReactElement {
     return createPortal(
         <motion.div
@@ -526,7 +492,7 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
             <div className='flex flex-col w-full max-w-[1200px] mx-auto text-white/80'>
                 <h2 className='text-2xl text-center my-4'>Manage products</h2>
                 <div className='flex items-center justify-center relative'>
-                    <Searchbar search={search} setSearch={setSearch} />
+                    <Searchbar search={search} setSearch={setSearch} placeHolder='Search products...' />
                     <div className='absolute top-1/2 right-0 -translate-y-1/2 flex gap-4'>
                         <span>Page size</span>
                         <select className='border border-white/20 p-1 rounded-md' onChange={(e) => handleSetPageSize(parseInt(e.target.value))}>
@@ -642,7 +608,21 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
             <AnimatePresence mode='wait'>
                 { showStockForm && <AddStockForm key='stock-form' close={() => setShowStockForm(false)} product={selectedProduct!} setProducts={setProducts} /> }
                 { showProductForm && <ProductForm brands={brands} categories={categories} products={products} setProducts={setProducts} editingId={editingId} close={closeProductForm} setPictureFormTarget={setPictureFormTarget} /> }
-                { showDeleteModal && <DeleteModal product={selectedProduct} close={closeDeleteModal} deleteProduct={handleDeleteProduct} /> }
+                { showDeleteModal &&
+                    <DeleteModal
+                        close={closeDeleteModal}
+                        title='Delete product'
+                        onDelete={handleDeleteProduct}
+                        content={
+                            <>
+                                <img className='w-[100px] h-[100px]' src={`${API_URL}/pictures/?i=${selectedProduct!.picturePathsSm[0]}`} alt={`Picture of ${selectedProduct!.brandName} ${selectedProduct!.name}`} />
+
+                                <p>Are you sure you want to remove the following product from the store?</p>
+                                <p>{selectedProduct!.brandName} {selectedProduct!.name}</p>
+                            </>
+                        }
+                    />
+                }
                 { pictureFormTarget && <PictureForm product={pictureFormTarget} close={() => setPictureFormTarget(null)} setProducts={setProducts} /> }
             </AnimatePresence>
 
