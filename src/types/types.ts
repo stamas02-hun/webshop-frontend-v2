@@ -151,6 +151,17 @@ export type ProductPage = {
     content: Product[]
 }
 
+export type ProductReview = {
+    id: number,
+    userName: string,
+    productName: string,
+    productThumbnail: string,
+    rating: number,
+    comment: string,
+    createdAt: Date,
+    updatedAt: Date,
+}
+
 /* CART */
 export type CartItem = {
     id: number

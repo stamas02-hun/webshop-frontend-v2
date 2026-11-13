@@ -1,4 +1,14 @@
-import type { Brand, Category, Discount, DiscountForm, Product, ProductDTO, ProductForm, ProductPage } from '../types/types.ts'
+import type {
+    Brand,
+    Category,
+    Discount,
+    DiscountForm,
+    Product,
+    ProductDTO,
+    ProductForm,
+    ProductPage,
+    ProductReview,
+} from '../types/types.ts'
 import authFetch from "../utils/authFetch.ts";
 
 const API_URL = import.meta.env.VITE_API_URL
@@ -176,6 +186,65 @@ const uploadProductPictures = async (pictures: File[], productId: number): Promi
     return await setResponse.json()
 }
 
+const fetchProductRating = async (productId: number): Promise<number> => {
+    const response: Response = await fetch(API_URL + `/reviews/get-rating?productId=${productId}`)
+
+    if (!response.ok) throw Error('Unable to fetch product rating')
+
+    return await response.json()
+}
+
+const fetchProductReviews = async (productId: number): Promise<ProductReview[]> => {
+    const response: Response = await fetch(API_URL + `/reviews/get?productId=${productId}`)
+
+    if (!response.ok) throw Error('Unable to fetch product reviews')
+
+    return await response.json()
+}
+
+const postProductReview = async (productId: number, rating: number, comment: string): Promise<ProductReview> => {
+    const response: Response = await authFetch(`/reviews/new?product=${productId}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+            rating: rating,
+            comment: comment,
+        })
+    })
+
+    if (!response.ok) throw Error('Unable to post product review')
+
+    return await response.json()
+}
+
+const fetchReviewByProductIdAndUserId = async (productId: number): Promise<ProductReview | null> => {
+    const response: Response = await authFetch(`/reviews/get-review?productId=${productId}`)
+
+    return response.ok ? await response.json() : null
+}
+
+const editProductReview = async (reviewId: number, rating: number, comment: string): Promise<ProductReview> => {
+    const response: Response = await authFetch(`/reviews/edit`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+            reviewId: reviewId,
+            rating: rating,
+            comment: comment,
+        })
+    })
+
+    if (!response.ok) throw Error('Unable to edit product review')
+
+    return await response.json()
+}
+
+const deleteProductReview = async (reviewId: number): Promise<void> => {
+    const response: Response = await authFetch(`/reviews/delete?reviewId=${reviewId}`, { method: 'DELETE' })
+
+    if (!response.ok) throw Error('Unable to delete review')
+}
+
 const ShopService = {
     fetchBrands,
     fetchCategories,
@@ -191,6 +260,12 @@ const ShopService = {
     disableDiscount,
     createDiscount,
     uploadProductPictures,
+    fetchProductRating,
+    fetchProductReviews,
+    postProductReview,
+    fetchReviewByProductIdAndUserId,
+    editProductReview,
+    deleteProductReview,
 }
 
 export default ShopService

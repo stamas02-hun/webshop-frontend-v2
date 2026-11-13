@@ -1,12 +1,22 @@
-import { type Dispatch, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactElement, type SetStateAction, useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import type { Product } from '../types/types.ts'
+import {
+    type Dispatch,
+    type MouseEvent as ReactMouseEvent,
+    type PointerEvent as ReactPointerEvent,
+    type ReactElement,
+    type SetStateAction,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import type { LoginResponse, Product, ProductReview } from '../types/types.ts'
 import ShopService from '../services/shopService.ts'
 import { motion } from 'motion/react'
 import { AnimatePresence } from 'framer-motion'
 import { createPortal } from 'react-dom'
 import formatPrice from '../utils/formatPrice.ts'
-import { Minus, Plus, ShoppingCartPlus, X } from 'lucide-react'
+import { Minus, Plus, ShoppingCartPlus, Star, X } from 'lucide-react'
 import CartService from '../services/cartService.ts'
 import toast from 'react-hot-toast'
 import { useAuthStore } from '../stores/authStore.ts'
@@ -105,6 +115,155 @@ function ImageViewer({ setOpenPicture, displayedPicturePath, product }: { setOpe
     )
 }
 
+function RenderRatingStars({ rating, reviewCount, displayAvgRating }: { rating: number | null, reviewCount: number, displayAvgRating: boolean }): ReactElement {
+    const ratingWhole = useMemo(() => rating ? rating - (rating % 1) : 0, [rating])
+    const ratingFrac = useMemo(() => rating ? Math.ceil(parseFloat((rating % 1).toPrecision(2)) * 100) : 0, [rating])
+    const size = displayAvgRating ? 24 : 16
+
+    return (
+        <div className='flex gap-1'>
+            {
+                Array.from({ length: 5 }).map((_, i) =>
+                    i < ratingWhole ? (
+                        <Star key={i} size={size} fill='#facc15' stroke='#facc15' strokeWidth={1} />
+                    ) : i === ratingWhole ? (
+                        displayAvgRating ?
+                            <div key={i}>
+                                <svg width='0' height='0' className='absolute'>
+                                    <defs>
+                                        <linearGradient id='star-gradient' x1='0%' y1='0%' x2='100%' y2='0%'>
+                                            <stop offset={`${ratingFrac}%`} stopColor='#facc15' />
+                                            <stop offset={`${ratingFrac}%`} stopColor='#ffffff00' />
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+
+                                <Star size={size} fill='url(#star-gradient)' stroke='#facc15' strokeWidth={1} />
+                            </div> :
+                            <Star key={i} size={size} stroke='#facc15' strokeWidth={1} />
+                    ) : (
+                        <Star key={i} size={size} stroke='#facc15' strokeWidth={1} />
+                    )
+                )
+            }
+
+            { displayAvgRating && <span>{ratingWhole}{ratingFrac > 0 && <>.{ratingFrac}</>} / 5 - {reviewCount} reviews</span> }
+        </div>
+    )
+}
+
+function ReviewInput({ user, productId, updateReviews, deleteReview }: { user: LoginResponse | null, productId: number, updateReviews: (r: ProductReview, editing: boolean) => void, deleteReview: (reviewId: number) => void }): ReactElement {
+    const [open, setOpen] = useState<boolean>(false)
+    const [rating, setRating] = useState<number>(0)
+    const [hovered, setHovered] = useState<number | null>(null)
+    const [comment, setComment] = useState<string>('')
+    const [reviewId, setReviewId] = useState<number | null>(null)
+
+    useEffect(() => {
+        ShopService.fetchReviewByProductIdAndUserId(productId).then(r => {
+            if (r) {
+                setReviewId(r.id)
+                setRating(r.rating)
+                setComment(r.comment)
+            }
+        })
+    }, [productId]);
+
+    const handleSubmitReview = async () => {
+        if (rating === 0) {
+            toast.error('You need to provide a rating to post a review')
+            return
+        }
+
+        try {
+            const newReview: ProductReview = reviewId ? await ShopService.editProductReview(reviewId, rating, comment) : await ShopService.postProductReview(productId, rating, comment)
+            updateReviews(newReview, !!reviewId)
+            toast.success(`Review ${reviewId ? 'updated' : 'posted'} successfully`)
+            setReviewId(newReview.id)
+            setOpen(false)
+        } catch (error) {
+            toast.error((error as Error).message)
+        }
+    }
+
+    const handleDeleteReview = async () => {
+        try {
+            await ShopService.deleteProductReview(reviewId ?? 0)
+            deleteReview(reviewId ?? 0)
+            setOpen(false)
+            setReviewId(null)
+            setRating(0)
+            setComment('')
+            toast.success('Review deleted successfully')
+        } catch (error) {
+            toast.error((error as Error).message)
+        }
+    }
+
+    return (
+        <div className='flex flex-col bg-gray rounded-md px-3 py-2 my-2'>
+            { user ? (
+                <>
+                    <div className='flex justify-between items-center'>
+                        { open ? (
+                            <>
+                                <h3 className='text-xl flex items-center'>{reviewId ? 'Edit' : 'New'} review</h3>
+                                <button type='button' onClick={() => setOpen(false)} aria-label='Close review form' className='hover:text-primary-red cursor-pointer'><X /></button>
+                            </>
+                        ) : (
+                            <span className='underline text-center w-full cursor-pointer hover:text-primary-cyan' onClick={() => setOpen(true)}>Click here to {reviewId ? 'edit your' : 'leave a'} review</span>
+                        )}
+                    </div>
+                    <AnimatePresence>
+                        { open &&
+                            <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ ease: 'easeInOut' }}
+                            >
+                                <div className='flex gap-1 my-2'>
+                                    {
+                                        Array.from({ length: 5 }).map((_, i) => (
+                                            <Star
+                                                key={i}
+                                                size={24}
+                                                stroke='#facc15'
+                                                strokeWidth={1}
+                                                fill={i < rating ? '#facc15' : i <= (hovered ?? -1) ? '#facc1530' : '#ffffff00'}
+                                                onClick={() => setRating(i + 1)}
+                                                onMouseEnter={() => setHovered(i)}
+                                                onMouseLeave={() => setHovered(null)}
+                                                className='cursor-pointer'
+                                            />
+                                        ))
+                                    }
+
+                                    <span className='mx-2'>{ rating > 0 && rating } {rating > 0 && <>star{rating > 1 && 's'}</>}</span>
+                                </div>
+
+                                <textarea placeholder='Write your thoughts about the product (optional)' value={comment} className='form-input-sm !text-left' onChange={(e) => setComment(e.target.value)} />
+
+                                { reviewId ? (
+                                    <div className='flex gap-2'>
+                                        <button className={`button-add ${rating === 0 && 'button-disabled'} !rounded-md !px-4 !py-1 !w-fit`} onClick={handleSubmitReview}><span className='!text-base'>Save</span></button>
+                                        <button className={`button-remove !rounded-md !px-4 !py-1 !w-fit`} onClick={handleDeleteReview}><span className='!text-base'>Delete</span></button>
+                                    </div>
+                                ) : (
+                                    <button className={`button-add ${rating === 0 && 'button-disabled'} !rounded-md !px-4 !py-1 !w-fit`} onClick={handleSubmitReview}><span className='!text-base'>Submit</span></button>
+                                ) }
+                            </motion.div>
+                        }
+                    </AnimatePresence>
+                </>
+            ) : (
+                <span className='text-center'><Link to='/signup' className='underline cursor-pointer hover:text-primary-cyan'>Sign up</Link> or <Link to='/login' className='underline cursor-pointer hover:text-primary-cyan'>log in</Link> to leave a review</span>
+            )}
+
+        </div>
+    )
+}
+
 export default function ProductPage(): ReactElement {
     const [params] = useSearchParams()
     const [product, setProduct] = useState<Product | null>(null)
@@ -112,6 +271,9 @@ export default function ProductPage(): ReactElement {
     const [openPicture, setOpenPicture] = useState<boolean>(false)
     const [quantity, setQuantity] = useState<number>(1)
     const [loading, setLoading] = useState<boolean>(false)
+    const [productRating, setProductRating] = useState<number | null>(null)
+    const [productReviews, setProductReviews] = useState<ProductReview[]>([])
+
     const user = useAuthStore(state => state.user)
     const setCart = useCartStore(state => state.setCart)
 
@@ -123,6 +285,13 @@ export default function ProductPage(): ReactElement {
             setDisplayedPicturePath(r.picturePathsMd[0])
         })
     }, [productId])
+
+    useEffect(() => {
+        if (productId) {
+            ShopService.fetchProductReviews(parseInt(productId!)).then(r => setProductReviews(r))
+            ShopService.fetchProductRating(parseInt(productId!)).then(r => setProductRating(r))
+        }
+    }, [productId]);
 
     const handleAddToCart = () => {
         if (loading || product!.stock === 0) return
@@ -136,10 +305,22 @@ export default function ProductPage(): ReactElement {
         })
     }
 
+    const handleNewReview = (review: ProductReview, editing: boolean) => {
+        const updatedReviews = editing ? [review, ...productReviews.filter(r => r.id !== review.id)] : [review, ...productReviews]
+        setProductRating(updatedReviews.reduce((sum, r) => sum + r.rating, 0) / updatedReviews.length)
+        setProductReviews(updatedReviews)
+    }
+
+    const handleDeleteReview = (reviewId: number) => {
+        const updatedReviews = productReviews.filter(r => r.id !== reviewId)
+        setProductRating(updatedReviews.reduce((sum, r) => sum + r.rating, 0) / updatedReviews.length)
+        setProductReviews(updatedReviews)
+    }
+
     return (
         <>
             <div className='flex items-center justify-center py-4 px-8 w-full'>
-                <div className='rounded-xl p-6 w-full h-full bg-gray-secondary text-white/80'>
+                <div className='rounded-xl p-6 w-full h-full bg-gray-secondary text-white/80 overflow-y-auto'>
                     { product ?
                         <h1 className='text-xl font-semibold text-center'>{product.brandName} {product.name}</h1> :
                         <h1 className='text-xl font-semibold text-center'>Loading...</h1>
@@ -171,7 +352,7 @@ export default function ProductPage(): ReactElement {
                                 </div>
                             </div>
 
-                            <div className='grid grid-cols-[20%_1fr] content-start self-start mt-[50px]'>
+                            <div className='grid grid-cols-[20%_1fr] content-start self-start mt-10'>
                                 <p>Brand</p>
                                 <p>{product.brandName}</p>
 
@@ -218,6 +399,43 @@ export default function ProductPage(): ReactElement {
                                             />
                                         </div>
                                     </button>
+                                </div>
+
+                                <div className='col-span-2 flex flex-col mt-10'>
+                                    <h2 className='text-xl'>Reviews</h2>
+                                    <div className='rounded-md border border-gray p-4'>
+                                        <RenderRatingStars rating={productRating} reviewCount={productReviews.length} displayAvgRating={true} />
+
+                                        <div className='flex flex-col gap-2 mt-2'>
+                                            {
+                                                Array.from({ length: 5 }).map((_, i) => (
+                                                    <div key={i} className='grid grid-cols-[50px_1fr_50px] gap-5 items-center text-nowrap'>
+                                                        <span>{5 - i} star{i < 4 && 's'}</span>
+                                                        <div
+                                                            className='rounded-full bg-gray h-[10px] w-full'
+                                                            style={{ background: `linear-gradient(to right, #facc15 ${(productReviews.filter(p => p.rating === (5 - i)).length / productReviews.length) * 100}%, #ffffff08 ${(productReviews.filter(p => p.rating === (5 - i)).length / productReviews.length) * 100}%)` }}
+                                                        />
+                                                        <span>{productReviews.filter(p => p.rating === (5 - i)).length}</span>
+                                                    </div>
+                                                ))
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <div className='flex flex-col mt-2'>
+                                        { <ReviewInput user={user} productId={parseInt(productId ?? '0')} updateReviews={handleNewReview} deleteReview={handleDeleteReview} /> }
+                                        {
+                                            productReviews.map(r => (
+                                                <div key={r.id} className='border-t border-gray bg-gray rounded-md px-3 py-2 my-2'>
+                                                    <div className='flex items-center gap-2'>
+                                                        <h3 className='font-semibold'>{r.userName}</h3>
+                                                        <RenderRatingStars rating={r.rating} reviewCount={0} displayAvgRating={false} />
+                                                    </div>
+                                                    <p>{r.comment}</p>
+                                                </div>
+                                            ))
+                                        }
+                                    </div>
                                 </div>
                             </div>
                         </div>
