@@ -152,11 +152,22 @@ function RenderRatingStars({ rating, reviewCount, displayAvgRating }: { rating: 
     )
 }
 
-function ReviewInput({ user, productId, updateReviews }: { user: LoginResponse | null, productId: number, updateReviews: (r: ProductReview) => void }): ReactElement {
+function ReviewInput({ user, productId, updateReviews, deleteReview }: { user: LoginResponse | null, productId: number, updateReviews: (r: ProductReview, editing: boolean) => void, deleteReview: (reviewId: number) => void }): ReactElement {
     const [open, setOpen] = useState<boolean>(false)
     const [rating, setRating] = useState<number>(0)
     const [hovered, setHovered] = useState<number | null>(null)
     const [comment, setComment] = useState<string>('')
+    const [reviewId, setReviewId] = useState<number | null>(null)
+
+    useEffect(() => {
+        ShopService.fetchReviewByProductIdAndUserId(productId).then(r => {
+            if (r) {
+                setReviewId(r.id)
+                setRating(r.rating)
+                setComment(r.comment)
+            }
+        })
+    }, [productId]);
 
     const handleSubmitReview = async () => {
         if (rating === 0) {
@@ -165,10 +176,25 @@ function ReviewInput({ user, productId, updateReviews }: { user: LoginResponse |
         }
 
         try {
-            const newReview: ProductReview = await ShopService.postProductReview(productId, rating, comment)
-            updateReviews(newReview)
-            toast.success('Review posted successfully')
+            const newReview: ProductReview = reviewId ? await ShopService.editProductReview(reviewId, rating, comment) : await ShopService.postProductReview(productId, rating, comment)
+            updateReviews(newReview, !!reviewId)
+            toast.success(`Review ${reviewId ? 'updated' : 'posted'} successfully`)
+            setReviewId(newReview.id)
             setOpen(false)
+        } catch (error) {
+            toast.error((error as Error).message)
+        }
+    }
+
+    const handleDeleteReview = async () => {
+        try {
+            await ShopService.deleteProductReview(reviewId ?? 0)
+            deleteReview(reviewId ?? 0)
+            setOpen(false)
+            setReviewId(null)
+            setRating(0)
+            setComment('')
+            toast.success('Review deleted successfully')
         } catch (error) {
             toast.error((error as Error).message)
         }
@@ -181,11 +207,11 @@ function ReviewInput({ user, productId, updateReviews }: { user: LoginResponse |
                     <div className='flex justify-between items-center'>
                         { open ? (
                             <>
-                                <h3 className='text-xl flex items-center'>New review</h3>
+                                <h3 className='text-xl flex items-center'>{reviewId ? 'Edit' : 'New'} review</h3>
                                 <button type='button' onClick={() => setOpen(false)} aria-label='Close review form' className='hover:text-primary-red cursor-pointer'><X /></button>
                             </>
                         ) : (
-                            <span className='underline text-center w-full cursor-pointer hover:text-primary-cyan' onClick={() => setOpen(true)}>Click here to leave a review</span>
+                            <span className='underline text-center w-full cursor-pointer hover:text-primary-cyan' onClick={() => setOpen(true)}>Click here to {reviewId ? 'edit your' : 'leave a'} review</span>
                         )}
                     </div>
                     <AnimatePresence>
@@ -218,7 +244,14 @@ function ReviewInput({ user, productId, updateReviews }: { user: LoginResponse |
 
                                 <textarea placeholder='Write your thoughts about the product (optional)' value={comment} className='form-input-sm !text-left' onChange={(e) => setComment(e.target.value)} />
 
-                                <button className={`button-add ${rating === 0 && 'button-disabled'} !rounded-md !px-4 !py-1 !w-fit`} onClick={handleSubmitReview}><span className='!text-base'>Submit</span></button>
+                                { reviewId ? (
+                                    <div className='flex gap-2'>
+                                        <button className={`button-add ${rating === 0 && 'button-disabled'} !rounded-md !px-4 !py-1 !w-fit`} onClick={handleSubmitReview}><span className='!text-base'>Save</span></button>
+                                        <button className={`button-remove !rounded-md !px-4 !py-1 !w-fit`} onClick={handleDeleteReview}><span className='!text-base'>Delete</span></button>
+                                    </div>
+                                ) : (
+                                    <button className={`button-add ${rating === 0 && 'button-disabled'} !rounded-md !px-4 !py-1 !w-fit`} onClick={handleSubmitReview}><span className='!text-base'>Submit</span></button>
+                                ) }
                             </motion.div>
                         }
                     </AnimatePresence>
@@ -272,8 +305,14 @@ export default function ProductPage(): ReactElement {
         })
     }
 
-    const handleNewReview = (review: ProductReview) => {
-        const updatedReviews = [review, ...productReviews]
+    const handleNewReview = (review: ProductReview, editing: boolean) => {
+        const updatedReviews = editing ? [review, ...productReviews.filter(r => r.id !== review.id)] : [review, ...productReviews]
+        setProductRating(updatedReviews.reduce((sum, r) => sum + r.rating, 0) / updatedReviews.length)
+        setProductReviews(updatedReviews)
+    }
+
+    const handleDeleteReview = (reviewId: number) => {
+        const updatedReviews = productReviews.filter(r => r.id !== reviewId)
         setProductRating(updatedReviews.reduce((sum, r) => sum + r.rating, 0) / updatedReviews.length)
         setProductReviews(updatedReviews)
     }
@@ -384,7 +423,7 @@ export default function ProductPage(): ReactElement {
                                     </div>
 
                                     <div className='flex flex-col mt-2'>
-                                        { <ReviewInput user={user} productId={parseInt(productId ?? '0')} updateReviews={handleNewReview} /> }
+                                        { <ReviewInput user={user} productId={parseInt(productId ?? '0')} updateReviews={handleNewReview} deleteReview={handleDeleteReview} /> }
                                         {
                                             productReviews.map(r => (
                                                 <div key={r.id} className='border-t border-gray bg-gray rounded-md px-3 py-2 my-2'>

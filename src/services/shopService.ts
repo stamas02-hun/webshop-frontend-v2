@@ -217,6 +217,34 @@ const postProductReview = async (productId: number, rating: number, comment: str
     return await response.json()
 }
 
+const fetchReviewByProductIdAndUserId = async (productId: number): Promise<ProductReview | null> => {
+    const response: Response = await authFetch(`/reviews/get-review?productId=${productId}`)
+
+    return response.ok ? await response.json() : null
+}
+
+const editProductReview = async (reviewId: number, rating: number, comment: string): Promise<ProductReview> => {
+    const response: Response = await authFetch(`/reviews/edit`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+            reviewId: reviewId,
+            rating: rating,
+            comment: comment,
+        })
+    })
+
+    if (!response.ok) throw Error('Unable to edit product review')
+
+    return await response.json()
+}
+
+const deleteProductReview = async (reviewId: number): Promise<void> => {
+    const response: Response = await authFetch(`/reviews/delete?reviewId=${reviewId}`, { method: 'DELETE' })
+
+    if (!response.ok) throw Error('Unable to delete review')
+}
+
 const ShopService = {
     fetchBrands,
     fetchCategories,
@@ -235,6 +263,9 @@ const ShopService = {
     fetchProductRating,
     fetchProductReviews,
     postProductReview,
+    fetchReviewByProductIdAndUserId,
+    editProductReview,
+    deleteProductReview,
 }
 
 export default ShopService
