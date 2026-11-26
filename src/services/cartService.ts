@@ -8,7 +8,7 @@ const fetchCart = async (userId: number | null): Promise<Cart> => {
         const cart = localStorage.getItem('cart')
         return cart ? JSON.parse(cart) as Cart : { id: 0, userId: null, cartItems: [] }
     } else {
-        const response: Response = await authFetch(`/cart?userId=${userId}`)
+        const response: Response = await authFetch(`/cart`)
 
         if (response.ok) {
             return await response.json()
@@ -43,7 +43,7 @@ const addProductToCart = async (userId: number | null, productId: number, quanti
         toast.success('Product added to cart')
         return cart
     } else {
-        const response: Response = await authFetch(`/cart/add?userId=${userId}&productId=${productId}&quantity=${quantity ?? 1}`, { method: 'POST' })
+        const response: Response = await authFetch(`/cart/add?productId=${productId}&quantity=${quantity ?? 1}`, { method: 'POST' })
         if (response.ok) {
             toast.success('Product added to cart')
             return await response.json()
@@ -59,7 +59,7 @@ const removeProductFromCart = async (userId: number | null, productId: number): 
         localStorage.setItem('cart', JSON.stringify(cart))
         return cart
     } else {
-        const response: Response = await authFetch(`/cart/remove?userId=${userId}&productId=${productId}`, { method: 'DELETE' })
+        const response: Response = await authFetch(`/cart/remove?productId=${productId}`, { method: 'DELETE' })
         if (response.ok) {
             return await response.json()
         }
@@ -72,7 +72,7 @@ const clearCart = async (userId: number | null): Promise<Cart> => {
         localStorage.removeItem('cart')
         return fetchCart(null)
     } else {
-        const response: Response = await authFetch(`/cart/clear?userId=${userId}`, { method: 'DELETE' })
+        const response: Response = await authFetch(`/cart/clear`, { method: 'DELETE' })
 
         if (response.ok) {
             return await response.json()
