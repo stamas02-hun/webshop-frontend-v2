@@ -99,7 +99,6 @@ const updatePassword = async (oldPw: string, newPw: string): Promise<boolean> =>
     await authFetch('/auth/edit-password', {
         method: 'POST',
         body: JSON.stringify({
-            userId: storedUser.id,
             oldPassword: oldPw,
             newPassword: newPw
         })
@@ -118,7 +117,7 @@ const fetchAddresses = async (): Promise<Address[]> => {
 
     if (!storedUser) return []
 
-    const response: Response = await authFetch(`/auth/get-addresses?id=${storedUser.id}`)
+    const response: Response = await authFetch(`/auth/get-addresses`)
 
     if (response.ok) return await response.json()
 
@@ -133,7 +132,7 @@ const saveAddress = async (address: Address): Promise<Address[]> => {
     const response: Response = await authFetch('/auth/new-address', {
         method: 'POST',
         headers: {'content-type': 'application/json'},
-        body: JSON.stringify({ ...address, userId: storedUser.id })
+        body: JSON.stringify({ ...address })
     })
 
     if (response.ok) return await response.json()
@@ -146,7 +145,7 @@ const deleteAddress = async (id: number): Promise<Address[]> => {
 
     if (!storedUser) return []
 
-    const response: Response = await authFetch(`/auth/delete-address?userId=${storedUser.id}&addressId=${id}`, { method: 'DELETE' })
+    const response: Response = await authFetch(`/auth/delete-address?addressId=${id}`, { method: 'DELETE' })
 
     if (response.ok) return await response.json()
 
