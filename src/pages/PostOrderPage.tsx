@@ -230,7 +230,6 @@ export default function PostOrderPage(): ReactElement {
 
         OrderService.createOrder({
             orderedItems: orderItems,
-            userId: user?.id ?? null,
             customerEmail: customerForm.email,
             customerName: customerForm.name,
             customerPhoneNumber: customerForm.phone,

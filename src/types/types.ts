@@ -183,7 +183,6 @@ export type OrderItem = {
 
 export type CreateOrderDTO = {
     orderedItems: OrderItem[]
-    userId: number | null
     customerEmail: string
     customerName: string
     customerPhoneNumber: string
