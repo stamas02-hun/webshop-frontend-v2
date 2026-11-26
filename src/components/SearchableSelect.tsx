@@ -47,7 +47,7 @@ export default function SearchableSelect({ value, options, placeholder, emptyLab
                 </span>
             </button>
             { open &&
-                <div className='absolute top-full mt-2 flex flex-col gap-2 w-full bg-gray z-10'>
+                <div className='absolute top-full mt-2 flex flex-col gap-2 w-full bg-gray z-50'>
                     <input type='text' ref={searchInputRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={placeholder} className='form-input-sm' />
                     <div className='grid gap-2 max-h-[25dvh] overflow-y-auto'>
                         { filtered.length === 0 ? (
