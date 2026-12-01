@@ -489,11 +489,11 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
                 </button>
             </div>
 
-            <div className='flex flex-col w-full max-w-[1200px] mx-auto text-white/80'>
+            <div className='flex flex-col w-full max-w-[1200px] mx-auto text-white/80 mt-10 lg:mt-0'>
                 <h2 className='text-2xl text-center my-4'>Manage products</h2>
-                <div className='flex items-center justify-center relative'>
+                <div className='flex flex-col lg:flex-row items-center justify-center relative'>
                     <Searchbar search={search} setSearch={setSearch} placeHolder='Search products...' />
-                    <div className='absolute top-1/2 right-0 -translate-y-1/2 flex gap-4'>
+                    <div className='lg:absolute lg:top-1/2 lg:right-0 lg:-translate-y-1/2 flex gap-4'>
                         <span>Page size</span>
                         <select className='border border-white/20 p-1 rounded-md' onChange={(e) => handleSetPageSize(parseInt(e.target.value))}>
                             <option value={10}>10</option>
@@ -502,7 +502,7 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
                         </select>
                     </div>
                 </div>
-                <div className='w-full rounded-xl overflow-hidden bg-gray-secondary'>
+                <div className='hidden lg:block w-full rounded-xl overflow-hidden bg-gray-secondary'>
                     <table className='w-full table-fixed product-table rounded-xl'>
                         <colgroup>
                             <col className='w-[7%]' />
@@ -603,6 +603,65 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
                             </button>
                         </div>
                     </div>
+                </div>
+
+                <div className='lg:hidden flex flex-col gap-2 px-2 my-2'>
+                    { paginatedProducts && paginatedProducts.map((p: Product) =>
+                        <div className='bg-gray-secondary rounded-xl'>
+                            <div className='flex gap-2 items-center'>
+                                <div key={p.id} className=''>
+                                    <img src={`${API_URL}/pictures/?i=${p.picturePathsSm[0]}`} alt='Product picture' height={100} width={100} />
+                                </div>
+                                <div className='flex flex-col'>
+                                    <span>{p.brandName} {p.name}</span>
+                                    <span>{formatPrice(p.discountedPrice ? p.discountedPrice : p.price)}</span>
+                                    <span>{p.stock} pcs</span>
+                                </div>
+                            </div>
+
+                            <div className='w-full flex items-center justify-center gap-4 mb-2'>
+                                <button
+                                    type='button'
+                                    className='cursor-pointer border border-white/20 p-1 rounded-md hover:text-primary-green hover:border-primary-green/50'
+                                    onClick={() => {
+                                        setSelectedProduct(p)
+                                        setShowStockForm(true)
+                                    }}
+                                    aria-label='Add stock'
+                                    title='Add stock'
+                                >
+                                    <Plus size={25} />
+                                </button>
+                                <button
+                                    type='button'
+                                    className='cursor-pointer border border-white/20 p-1 rounded-md hover:text-primary-cyan hover:border-primary-cyan/50'
+                                    onClick={() => openEdit(p.id)}
+                                    aria-label='Edit product'
+                                    title='Edit product'
+                                >
+                                    <Pencil size={25} />
+                                </button>
+                                <button
+                                    type='button'
+                                    className={`cursor-pointer border border-white/20 p-1 rounded-md hover:text-yellow-400 hover:border-yellow-400`}
+                                    onClick={() => toggleFeatured(p.id)}
+                                    aria-label={`${p.featured ? 'Remove from featured' : 'Set as featured'}`}
+                                    title={`${p.featured ? 'Remove from featured' : 'Set as featured'}`}
+                                >
+                                    { p.featured ? <StarX size={25} /> : <StarPlus size={25} /> }
+                                </button>
+                                <button
+                                    type='button'
+                                    className='cursor-pointer border border-white/20 p-1 rounded-md hover:text-primary-red hover:border-primary-red/50'
+                                    onClick={() => openDelete(p.id)}
+                                    aria-label='Remove product'
+                                    title='Remove product'
+                                >
+                                    <Trash2 size={25} />
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
             <AnimatePresence mode='wait'>
@@ -730,7 +789,7 @@ export default function ManageProductsPage() {
                 !loading ? (
                     !view ? (
                         <div className='h-full w-full flex items-center justify-center'>
-                            <div className='grid grid-cols-3 w-full max-w-[1000px] gap-6'>
+                            <div className='flex flex-col lg:grid lg:grid-cols-3 w-[90dvw] lg:w-full max-w-[1000px] gap-6'>
                                 <button
                                     type='button'
                                     onClick={() => handleChangeView('stock')}
