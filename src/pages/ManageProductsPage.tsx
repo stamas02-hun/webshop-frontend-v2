@@ -349,7 +349,7 @@ function DiscountForm({ products, categories, setDiscounts, close }: { products:
                 <div className='h-px w-full bg-gradient-to-r from-transparent via-primary-cyan to-transparent' />
 
                 <div className='flex flex-col gap-4 items-center justify-center'>
-                    <div className='grid grid-cols-2 gap-4'>
+                    <div className='flex flex-col lg:grid lg:grid-cols-2 gap-4'>
                         <label className='col-span-2'>Discount type</label>
                         <button type='button' className={`flex flex-col items-center gap-2 py-4 w-[250px] cursor-pointer border ${form.type === 'PRODUCT' ? 'border-primary-cyan bg-primary-cyan/10' : 'border-white/20 hover:border-white/40'} rounded-md`} onClick={() => setForm({ ...form, type: 'PRODUCT', targetId: null })}>
                             <Box />
@@ -361,7 +361,7 @@ function DiscountForm({ products, categories, setDiscounts, close }: { products:
                         </button>
                     </div>
 
-                    <div className='grid grid-cols-2 gap-4'>
+                    <div className='flex flex-col lg:grid lg:grid-cols-2 gap-4'>
                         <label className='flex flex-col gap-1 w-[250px]'>
                             Target {form.type.toLowerCase()}
                             <SearchableSelect
@@ -727,13 +727,13 @@ function RenderManageDiscountsView({ products, categories, discounts, setDiscoun
             </div>
 
             <div className='text-white/80'>
-                <h2 className='text-2xl text-center my-4'>Manage discounts</h2>
-                <div className='grid grid-cols-2 gap-2 w-[80%] mx-auto'>
+                <h2 className='text-2xl text-center my-4 mt-14 lg:m-0'>Manage discounts</h2>
+                <div className='flex flex-col lg:grid lg:grid-cols-2 gap-2 w-full px-2 lg:p-0 lg:w-[80%] mx-auto'>
                     { discounts.map(d => (
                         <div key={d.id} className='bg-gray-secondary p-4 rounded-xl flex flex-col gap-4 relative group hover:border-1 hover:border-primary-cyan'>
-                            <Trash2 size={18} className='absolute top-1.5 right-1.5 hidden cursor-pointer hover:text-primary-red group-hover:block' onClick={() => setDeletingId(d.id)} />
                             <span className='font-semibold text-center'>{`${d.value}% off for ${d.appliesTo === 'CATEGORY' ? `all ${d.targetName.toLowerCase()}(s)` : d.targetName}`}</span>
                             <span className='flex items-center justify-center gap-2'><Calendar size={18} /> {formatDateTime(d.startTime)} - {formatDateTime(d.endTime)}</span>
+                            <Trash2 size={18} className='block mx-auto scale-150 text-primary-red lg:text-white lg:scale-100 lg:m-0 lg:absolute top-1.5 right-1.5 lg:hidden cursor-pointer hover:text-primary-red group-hover:block' onClick={() => setDeletingId(d.id)} />
                         </div>
                     )) }
                 </div>
