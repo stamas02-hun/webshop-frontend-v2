@@ -107,7 +107,7 @@ function RenderUserRoles({ close, user, updateUser }: { close: () => void, user:
                     </div>
                 </div>
 
-                <div className='flex gap-2'>
+                <div className='flex flex-col lg:flex-row lg:gap-2'>
                     <button onClick={() => handleToggleRole('ROLE_WORKER', !hasWorkerRole)} className={`${disabled ? 'button-disabled' : hasWorkerRole ? 'button-remove' : 'button-add'} !rounded-md !text-sm !px-3 !py-2 text-nowrap`}><span>{hasWorkerRole ? 'Revoke' : 'Add'}  worker role</span></button>
                     <button onClick={() => handleToggleRole('ROLE_ADMIN', !hasAdminRole)} className={`${disabled ? 'button-disabled' : hasAdminRole ? 'button-remove' : 'button-add'} !rounded-md !text-sm !px-3 !py-2 text-nowrap`}><span>{hasAdminRole ? 'Revoke' : 'Add'} admin role</span></button>
                     <button onClick={close} className='button-remove !rounded-md !text-sm !px-3 !py-2 text-nowrap'><span>Close</span></button>
@@ -184,9 +184,9 @@ export default function ManageUsersPage(): ReactElement {
                 Manage users
             </h1>
 
-            <div className='flex gap-8 items-center text-white/80'>
+            <div className='flex flex-col lg:flex-row lg:gap-8 items-center text-white/80'>
                 <Searchbar search={search} setSearch={setSearch} placeHolder='Search users...' />
-                <div className='flex items-center gap-3'>
+                <div className='flex items-center gap-3 mb-3 lg:m-0'>
                     <span>Page size</span>
                     <select className='border border-white/20 p-1 rounded-md' onChange={(e) => handleSetPageSize(parseInt(e.target.value))}>
                         <option value={10}>10</option>
