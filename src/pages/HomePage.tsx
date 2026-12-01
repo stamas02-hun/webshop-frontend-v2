@@ -10,8 +10,98 @@ import {
     Zap,
 } from 'lucide-react'
 import { useShopStore } from '../stores/shopStore.ts'
-import { useNavigate } from 'react-router-dom'
+import { type NavigateFunction, useNavigate } from 'react-router-dom'
 import ShopService from '../services/shopService.ts'
+import type { Product } from '../types/types.ts'
+import { AnimatePresence, motion } from 'framer-motion'
+import formatPrice from '../utils/formatPrice.ts'
+
+const API_URL = import.meta.env.VITE_API_URL
+
+function FeaturedProductsSlide({ navigate }: { navigate: NavigateFunction }): ReactElement {
+    const [products, setProducts] = useState<Product[]>([])
+    const [displayed, setDisplayed] = useState<number>(0)
+    const [hover, setHover] = useState<boolean>(false)
+    const [progress, setProgress] = useState<number>(0)
+    const [elapsed, setElapsed] = useState<number>(0)
+
+    useEffect(() => {
+        ShopService.fetchFeaturedProducts(6).then(p => setProducts(p))
+    }, [])
+
+    useEffect(() => {
+        if (hover) return
+
+        const duration = 4000
+        const updateInterval = 15
+
+        const interval = setInterval(() => {
+            setElapsed(prev => prev +updateInterval)
+
+            setProgress(elapsed / duration * 100)
+
+            if (elapsed >= duration) {
+                setDisplayed(prev => prev === products.length - 1 ? 0 : prev + 1)
+                setElapsed(0)
+            }
+        }, updateInterval)
+
+        return () => clearInterval(interval)
+    }, [products, hover, elapsed]);
+
+    const handleChangeDisplayed = (index: number) => {
+        setDisplayed(index)
+        setProgress(0)
+        setElapsed(0)
+    }
+
+    return (
+        <>
+            { products.length > 0 &&
+                <div className='relative flex flex-col items-center justify-center w-full bg-gray-secondary rounded-md overflow-hidden' onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+                    <h2 className='text-xl font-semibold my-4'>Featured products</h2>
+                    <AnimatePresence mode='wait'>
+                        <motion.div
+                            key={products[displayed].id}
+                            className='flex flex-col lg:grid lg:grid-cols-[500px_1fr] w-full'
+                            initial={{ x: 100, opacity: 0 }}
+                            animate={{ x: 0, opacity: 1 }}
+                            exit={{ x: -100, opacity: 0 }}
+                            transition={{ duration: 0.3, ease: 'easeInOut' }}
+                        >
+                            <div className='flex justify-center'>
+                                <img src={`${API_URL}/pictures/?i=${products[displayed].picturePathsMd[0] ?? ''}`} height={300} width={300} alt='Product picture' />
+                            </div>
+                            <div className='flex flex-col items-center justify-center gap-2'>
+                                <h3 className='text-xl'>{products[displayed].brandName} {products[displayed].name}</h3>
+                                <p>{formatPrice(products[displayed].discountedPrice > 0 ? products[displayed].discountedPrice : products[displayed].price)}</p>
+                                <button className='button-add !px-6 !py-2 !w-fit !rounded-md' onClick={() => navigate(`/product?p=${products[displayed].id}`)}>
+                                    <span>Details</span>
+                                </button>
+                            </div>
+                        </motion.div>
+                    </AnimatePresence>
+                    <div className='flex gap-2 my-2'>
+                        { products.map((p, index) =>
+                            <motion.div
+                                key={p.id}
+                                initial={{ opacity: 0.5 }}
+                                animate={{ opacity: p.id === products[displayed].id ? 1 : 0.5 }}
+                                transition={{ duration: 0.3, ease: 'easeInOut' }}
+                                className='rounded-full h-[8px] w-[8px] bg-primary-cyan cursor-pointer hover:scale-125'
+                                onClick={() => handleChangeDisplayed(index)}
+                            />
+                        )}
+                    </div>
+                    <div
+                        className='bg-primary-cyan w-full h-[4px]'
+                        style={{ transformOrigin: 'left', transform: `scaleX(${progress / 100})` }}
+                    />
+                </div>
+            }
+        </>
+    )
+}
 
 export default function HomePage(): ReactElement {
     const [numberOfDiscounts, setNumberOfDiscounts] = useState<number>(0)
@@ -43,6 +133,8 @@ export default function HomePage(): ReactElement {
             <div className='flex flex-col gap-4 w-[1200px] px-5 max-w-full items-center mx-auto'>
                 <img src='public/banner.png' alt='Webshop banner picture' />
                 <h1 className='text-center text-2xl font-semibold'>Welcome to our webshop!</h1>
+
+                <FeaturedProductsSlide navigate={navigate} />
 
                 <p>Browse products by categories</p>
                 <div className='grid grid-cols-2 lg:grid-cols-4 gap-4 w-full'>

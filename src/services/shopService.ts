@@ -253,6 +253,14 @@ const fetchNumberOfDiscounts = async (): Promise<number> => {
     return await response.json()
 }
 
+const fetchFeaturedProducts = async (limit: number): Promise<Product[]> => {
+    const response: Response = await fetch(`${API_URL}/shop/featured-prods?limit=${limit}`)
+
+    if (!response.ok) throw Error('Unable to fetch featured products')
+
+    return await response.json()
+}
+
 const ShopService = {
     fetchBrands,
     fetchCategories,
@@ -275,6 +283,7 @@ const ShopService = {
     editProductReview,
     deleteProductReview,
     fetchNumberOfDiscounts,
+    fetchFeaturedProducts,
 }
 
 export default ShopService
