@@ -39,7 +39,7 @@ export default function ProductCard ({ product }: { product: Product }): ReactEl
     }
 
     return (
-        <Link to={`/product?p=${product.id}`} key={product.id} className='relative flex flex-col p-4 pb-20 rounded-xl bg-gray-secondary hover:bg-gray-secondary-hover w-[15vw] max-w-[250px]' onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+        <Link to={`/product?p=${product.id}`} key={product.id} className='relative flex flex-col p-4 pb-20 rounded-xl bg-gray-secondary hover:bg-gray-secondary-hover w-[95vw] lg:w-[15vw] max-w-[300px]' onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
             <div className='w-[100%] h-[200px] flex justify-center items-center'>
                 <motion.img
                     initial={{ scale: 1 }}
