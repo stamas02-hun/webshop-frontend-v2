@@ -93,11 +93,11 @@ export default function ManageOrdersPage(): ReactElement {
                             <span className='flex gap-2 items-center'><ArrowLeft />HUB</span>
                         </button>
                     </div>
-                    <div className='w-[80dvw]'>
+                    <div className='w-full lg:w-[80dvw]'>
 
                         <div className='flex flex-col gap-4'>
-                            <h2 className='text-4xl text-white/80 text-center mt-4'>Manage orders</h2>
-                            <div className='flex gap-2 flex-nowrap'>
+                            <h2 className='text-2xl text-white/80 text-center mt-14 lg:mt-4'>Manage orders</h2>
+                            <div className='flex flex-col lg:flex-row px-2 lg:p-0 gap-2 flex-nowrap'>
                                 { ORDER_STATES.map((state) =>
                                     <div
                                         key={state}
@@ -120,7 +120,7 @@ export default function ManageOrdersPage(): ReactElement {
                                 )}
                             </div>
 
-                            <div className='flex flex-col items-center w-full'>
+                            <div className='px-2 lg:p-0 flex flex-col items-center w-full'>
                                 { !loading && orders.length > 0 && orders.map((o: OrderDTO) =>
                                     <OrderCard key={o.orderId} order={o} productMap={productMap} openDetails={() => changeOrderFilter(o.orderId)} />
                                 )}
