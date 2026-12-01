@@ -65,7 +65,7 @@ export default function ShoppingCartSidePanel() {
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: 10 }}
                             transition={{ ease: 'easeInOut' }}
-                            className='absolute right-0  grid grid-rows-[50px_1fr_125px] bg-gray-secondary h-full w-[20dvw] min-w-[250px] max-w-[400px]'
+                            className='absolute right-0  grid grid-rows-[50px_1fr_125px] bg-gray-secondary h-full w-full lg:w-[20dvw] lg:min-w-[250px] lg:max-w-[400px]'
                             onClick={(e) => e.stopPropagation()}
                         >
                             <div className='h-full relative flex flex-col items-center justify-center'>
