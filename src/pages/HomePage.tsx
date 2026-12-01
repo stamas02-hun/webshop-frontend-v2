@@ -161,23 +161,23 @@ export default function HomePage(): ReactElement {
                     <h2 className='text-2xl text-semibold text-center mb-2'>Why choose us?</h2>
                     <div className='grid grid-cols-2 lg:grid-cols-4 gap-4 w-full'>
                         <div className='bg-gray-secondary rounded-md p-2 hover:shadow-md'>
-                            <div className='flex w-full justify-center'><Zap size={30} /></div>
-                            <h3 className='text-xl text-center mb-2'>Quick ordering process</h3>
+                            <div className='flex w-full justify-center my-2 '><Zap size={30} /></div>
+                            <h3 className='text-xl text-center my-2'>Quick ordering process</h3>
                             <p>Order components and peripherals from your favourite brands quickly. With a registered account you can save your addresses to make the process even faster.</p>
                         </div>
                         <div className='bg-gray-secondary rounded-md p-2 hover:shadow-md'>
-                            <div className='flex w-full justify-center'><BadgePercent size={30} /></div>
-                            <h3 className='text-xl text-center mb-2'>Frequent discounts and promotions</h3>
+                            <div className='flex w-full justify-center my-2'><BadgePercent size={30} /></div>
+                            <h3 className='text-xl text-center my-2'>Frequent discounts and promotions</h3>
                             <p>We offer weekly discounts for you, to get your parts cheaper than ever before.</p>
                         </div>
                         <div className='bg-gray-secondary rounded-md p-2 hover:shadow-md'>
-                            <div className='flex w-full justify-center'><Search size={30} /></div>
-                            <h3 className='text-xl text-center mb-2'>Intelligent search</h3>
+                            <div className='flex w-full justify-center my-2'><Search size={30} /></div>
+                            <h3 className='text-xl text-center my-2'>Intelligent search</h3>
                             <p>Browse products by your preferred brands and categories. Find what you need quickly. Ignore everything else.</p>
                         </div>
                         <div className='bg-gray-secondary rounded-md p-2 hover:shadow-md'>
-                            <div className='flex w-full justify-center'><Boxes size={30} /></div>
-                            <h3 className='text-xl text-center mb-2'>Persistent restocks</h3>
+                            <div className='flex w-full justify-center my-2'><Boxes size={30} /></div>
+                            <h3 className='text-xl text-center my-2'>Persistent restocks</h3>
                             <p>Check our stock for your favourite products in real time. We are out of what you need? Don't worry, we restock twice a week!</p>
                         </div>
                     </div>
