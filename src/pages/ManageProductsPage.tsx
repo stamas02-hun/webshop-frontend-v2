@@ -15,6 +15,7 @@ import SearchableSelect from '../components/SearchableSelect.tsx'
 import { AnimatePresence, motion } from 'framer-motion'
 import formatDateTime from '../utils/formatDateTime.ts'
 import DeleteModal from '../components/DeleteModal.tsx'
+import PageControls from '../components/PageControls.tsx'
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -662,6 +663,7 @@ function RenderManageProductsView({ products, setProducts, brands, categories, g
                             </div>
                         </div>
                     )}
+                    <PageControls page={page - 1} totalPages={Math.ceil(products.length / pageSize)} handlePrev={() => setPage(prev => prev === 1 ? prev : prev - 1)} handleNext={() => setPage(prev => prev < Math.ceil(products.length / pageSize) ? prev + 1 : prev)} />
                 </div>
             </div>
             <AnimatePresence mode='wait'>
