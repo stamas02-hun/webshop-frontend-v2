@@ -183,7 +183,7 @@ function ManageAddressesComponent() {
                             exit={{ scale: 0.95 }}
                             transition={{ ease: 'easeInOut' }}
                             onClick={(e) => e.stopPropagation()}
-                            className='profile-settings-form !justify-start max-h-[70vh] overflow-y-scroll'
+                            className='profile-settings-form !w-full lg:!w-[50%] !justify-start max-h-[70vh] overflow-y-scroll'
                         >
                             <button
                                 onClick={() => setFormOpen(true)}
@@ -217,7 +217,7 @@ function ManageAddressesComponent() {
 
 export default function ProfilePage() {
     return (
-        <div className='flex flex-col gap-4 items-center w-[80dvw] max-w-[800px]'>
+        <div className='flex flex-col gap-4 items-center w-full px-2 lg:p-0 lg:w-[80dvw] lg:max-w-[800px]'>
             <ChangePasswordComponent />
             <ManageAddressesComponent />
         </div>

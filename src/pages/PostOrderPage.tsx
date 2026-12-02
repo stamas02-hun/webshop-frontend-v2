@@ -53,22 +53,22 @@ const emptyAddressForm = {
 
 function FormStep({ title, content, nextAction, nextTitle, prevAction, prevTitle, contentStyle }: { title: string; content: ReactElement; nextAction?: () => void; nextTitle?: string; prevAction?: () => void; prevTitle?: string; contentStyle?: string; }): ReactElement {
     return (
-        <div className='w-full h-full min-h-0 flex flex-col items-center'>
-            <h2 className='shrink-0 text-center text-white text-2xl font-semibold'>{title}</h2>
-            <div className={`post-order-step-content flex-1 min-h-0 w-full my-8 overflow-y-auto overflow-x-hidden flex justify-center ${contentStyle}`}>
+        <div className='w-full h-full min-h-0 min-w-0 flex flex-col items-center px-3 sm:px-4'>
+            <h2 className='shrink-0 text-center text-white text-xl sm:text-2xl font-semibold px-2'>{title}</h2>
+            <div className={`post-order-step-content flex-1 min-h-0 min-w-0 w-full my-4 sm:my-8 overflow-y-auto overflow-x-hidden flex justify-center px-1 sm:px-2 ${contentStyle}`}>
                 {content}
             </div>
-            <div className='shrink-0 flex items-center justify-center gap-4 min-w-[400px] mx-auto'>
+            <div className='shrink-0 w-full max-w-full flex flex-wrap items-center justify-center gap-3 sm:gap-4 mx-auto px-1'>
                 { prevAction &&
                     <div>
-                        <button type='button' className='button-remove !px-6 !rounded-md' onClick={prevAction}>
+                        <button type='button' className='button-remove !px-5 sm:!px-6 !rounded-md max-w-full' onClick={prevAction}>
                             <span>{prevTitle}</span>
                         </button>
                     </div>
                 }
                 { nextAction &&
                     <div>
-                        <button type='button' className='button-add !px-6 !rounded-md' onClick={nextAction}>
+                        <button type='button' className='button-add !px-5 sm:!px-6 !rounded-md max-w-full' onClick={nextAction}>
                             <span>{nextTitle}</span>
                         </button>
                     </div>
@@ -80,11 +80,11 @@ function FormStep({ title, content, nextAction, nextTitle, prevAction, prevTitle
 
 function ManualAddressInputForm({ addressForm, setAddressForm, user, showSavedAddresses, setSelectedAddressId, errors }: { addressForm: AddressForm; setAddressForm: Dispatch<SetStateAction<AddressForm>>; user: LoginResponse | null; showSavedAddresses: () => void; setSelectedAddressId: Dispatch<SetStateAction<number | null>>; errors: Map<string, string> }) {
     return (
-        <div className='flex flex-col items-center text-white w-full max-w-[600px] mx-auto'>
+        <div className='flex flex-col items-center text-white w-full min-w-0 max-w-[600px] mx-auto px-1 sm:px-2'>
             <label htmlFor='countyInput'>County</label>
             <input id='countyInput' type='text' value={addressForm.county} placeholder='Manhattan' className={`form-input !p-1 ${errors.has('countyInput') && 'form-input-error'}`} onChange={(e) => setAddressForm({ ...addressForm, county: e.target.value })} />
 
-            <div className='grid grid-cols-2 w-full gap-2'>
+            <div className='grid grid-cols-1 sm:grid-cols-2 w-full min-w-0 gap-3 sm:gap-2'>
                 <div className='flex flex-col items-center'>
                     <label htmlFor='postalCodeInput'>Postal code</label>
                     <input id='postalCodeInput' type='text' value={addressForm.postalCode} placeholder='10036' className={`form-input !p-1 ${errors.has('postalCodeInput') && 'form-input-error'}`} onChange={(e) => setAddressForm({ ...addressForm, postalCode: e.target.value })} />
@@ -107,7 +107,7 @@ function ManualAddressInputForm({ addressForm, setAddressForm, user, showSavedAd
             <label htmlFor='additionalInfoInput'>Additional info</label>
             <textarea id='additionalInfoInput' value={addressForm.additionalInfo} placeholder='Apartment, floor, door code, or delivery instructions' className='form-input !rounded-2xl !p-1 min-h-24 resize-y' onChange={(e) => setAddressForm({ ...addressForm, additionalInfo: e.target.value })} />
 
-            <div className='flex gap-4 col-span-2 mb-2'>
+            <div className='flex items-start gap-3 w-full mb-2 text-sm sm:text-base'>
                 <input id='billingAddressCheckBox' type='checkbox' defaultChecked={true} onChange={(e) => setAddressForm({ ...addressForm, customBillingAddress: e.target.checked})} />
                 <span>I want to use a custom billing address</span>
             </div>
@@ -146,10 +146,10 @@ export default function PostOrderPage(): ReactElement {
     const numberOfItems = useMemo(() => cart?.cartItems.reduce((accumulator, item) => accumulator + item.quantity, 0), [cart])
     const totalPrice = useMemo(() => cart?.cartItems.reduce((accumulator, item) => accumulator + (item.product.discountedPrice ?? item.product.price) * item.quantity, 0), [cart])
     const isSubmittable: boolean = useMemo(() =>
-        addressForm.county !== '' && addressForm.postalCode !== '' && addressForm.city !== '' && addressForm.street !== '' && addressForm.houseNumber !== '' &&
-        ( !addressForm.customBillingAddress || ( addressForm.billingCounty !== '' && addressForm.billingPostalCode !== '' && addressForm.billingCity !== '' && addressForm.billingStreet !== '' && addressForm.billingHouseNumber !== '' )) &&
-        customerForm.name !== '' && customerForm.email !== '' && customerForm.phone !== '',
-    [addressForm, customerForm])
+            addressForm.county !== '' && addressForm.postalCode !== '' && addressForm.city !== '' && addressForm.street !== '' && addressForm.houseNumber !== '' &&
+            ( !addressForm.customBillingAddress || ( addressForm.billingCounty !== '' && addressForm.billingPostalCode !== '' && addressForm.billingCity !== '' && addressForm.billingStreet !== '' && addressForm.billingHouseNumber !== '' )) &&
+            customerForm.name !== '' && customerForm.email !== '' && customerForm.phone !== '',
+        [addressForm, customerForm])
 
     useEffect(() => {
         if (!user) return
@@ -230,7 +230,6 @@ export default function PostOrderPage(): ReactElement {
 
         OrderService.createOrder({
             orderedItems: orderItems,
-            userId: user?.id ?? null,
             customerEmail: customerForm.email,
             customerName: customerForm.name,
             customerPhoneNumber: customerForm.phone,
@@ -264,26 +263,26 @@ export default function PostOrderPage(): ReactElement {
     }
 
     return (
-        <div className='post-order-container'>
-            <form className='post-order-form' onSubmit={handleSubmit}>
-                <div className='flex flex-col mx-auto w-full h-full min-h-0'>
+        <div className='post-order-container w-full min-w-0 px-2 sm:px-4'>
+            <form className='post-order-form w-full min-w-0 flex flex-col lg:flex-row gap-4 lg:gap-6' onSubmit={handleSubmit}>
+                <div className='flex flex-col mx-auto w-full min-w-0 h-full min-h-0'>
                     { step === 1  ? (
                         <FormStep
                             title={`Double-check your cart's content`}
                             content={
-                                <div className='w-full cart-container'>
+                                <div className='w-full min-w-0 cart-container'>
                                     { cart ? ( cart.cartItems.length > 0 ? cart.cartItems.map((item: CartItem) => <CartItemComponent key={item.id} item={item} userId={user?.id ?? null} setCart={setCart} />) : <span>Your cart is empty</span> ) : <span>Failed to load your cart</span> }
                                 </div>
                             }
                             prevAction={handlePrev} prevTitle='Cancel'
                             nextAction={handleNext} nextTitle='Continue'
-                            contentStyle='max-w-[600px]'
+                            contentStyle='w-full lg:max-w-[600px]'
                         />
                     ) : step === 2 ? (
                         <FormStep
                             title='Select shipping address'
                             content={
-                                <div className='w-full address-container'>
+                                <div className='w-full min-w-0 address-container px-1 sm:px-2'>
                                     { user ? (
                                         <>
                                             { manualAddressInput ?
@@ -301,12 +300,12 @@ export default function PostOrderPage(): ReactElement {
                                                             <span className='absolute top-1/2 right-0 -translate-1/2'>{ selectedAddressId === address.id ? <LucideCheckCircle stroke='green' /> : <Circle /> }</span>
                                                         </div>
                                                     )}
-                                                    <div className='address-card py-0 flex-row items-center justify-evenly hover:bg-transparent'>
-                                                        <div className='flex flex-col gap-4 p-4 w-full items-center hover:bg-[rgba(255,255,255,0.03)]' onClick={() => setShowAddressForm(true)}>
+                                                    <div className='address-card py-0 flex-col sm:flex-row items-stretch sm:items-center justify-evenly hover:bg-transparent'>
+                                                        <div className='flex flex-row sm:flex-col gap-3 sm:gap-4 p-3 sm:p-4 w-full min-w-0 items-center justify-center text-center hover:bg-[rgba(255,255,255,0.03)]' onClick={() => setShowAddressForm(true)}>
                                                             <CirclePlus />
                                                             Add new address
                                                         </div>
-                                                        <div className='flex flex-col gap-4 p-4 w-full items-center hover:bg-[rgba(255,255,255,0.03)]' onClick={() => setManualAddressInput(true)}>
+                                                        <div className='flex flex-row sm:flex-col gap-3 sm:gap-4 p-3 sm:p-4 w-full min-w-0 items-center justify-center text-center hover:bg-[rgba(255,255,255,0.03)]' onClick={() => setManualAddressInput(true)}>
                                                             <NotebookPen />
                                                             <span>Use { selectedAddressId ? 'edited' : 'custom' } address</span>
                                                         </div>
@@ -337,7 +336,7 @@ export default function PostOrderPage(): ReactElement {
                         <FormStep
                             title='Customer details'
                             content={
-                                <div className='flex flex-col items-center text-white w-full max-w-[600px] mx-auto'>
+                                <div className='flex flex-col items-center text-white w-full min-w-0 max-w-[600px] mx-auto px-1 sm:px-2'>
                                     <label htmlFor='nameInput'>Full name</label>
                                     <input id='nameInput' type='text' value={customerForm.name} placeholder='John Doe' className={`form-input !p-1 ${errors.has('nameInput') && 'form-input-error'}`} onChange={(e) => setCustomerForm({ ...customerForm, name: e.target.value })} />
 
@@ -356,50 +355,50 @@ export default function PostOrderPage(): ReactElement {
 
                     }
                 </div>
-                <div className='post-order-summary'>
-                    <h2 className='shrink-0 text-center text-white text-2xl font-semibold'>Order summary</h2>
-                    <div className='post-order-summary-content grid grid-cols-2 content-start flex-1 min-h-0 overflow-y-auto overflow-x-hidden text-white gap-5 py-5 pr-2'>
-                        <span className='text-white/50'>Ordered items</span>
-                        <span className='text-right italic'>{numberOfItems} pcs</span>
+                <div className='post-order-summary w-full min-w-0'>
+                    <h2 className='shrink-0 text-center text-white text-xl sm:text-2xl font-semibold px-2'>Order summary</h2>
+                    <div className='post-order-summary-content grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] content-start flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden text-white gap-x-3 sm:gap-x-5 gap-y-3 sm:gap-y-5 py-4 sm:py-5 px-1 sm:pr-2'>
+                        <span className='text-white/50 min-w-0 break-words'>Ordered items</span>
+                        <span className='text-right italic min-w-0 break-words'>{numberOfItems} pcs</span>
 
-                        <span className='text-white/50'>Total</span>
-                        <span className='text-right italic'>{totalPrice}$</span>
+                        <span className='text-white/50 min-w-0 break-words'>Total</span>
+                        <span className='text-right italic min-w-0 break-words'>{totalPrice}$</span>
 
                         { addressForm !== emptyAddressForm && <span className='text-center col-span-2 font-semibold'>Shipping {!addressForm.customBillingAddress && '& billing'}</span> }
                         { addressForm.county.length > 0 &&
                             <>
-                                <span className='text-white/50'>County</span>
-                                <span className='text-right italic'>{addressForm.county}</span>
+                                <span className='text-white/50 min-w-0 break-words'>County</span>
+                                <span className='text-right italic min-w-0 break-words'>{addressForm.county}</span>
                             </>
                         }
                         { addressForm.postalCode.length > 0 &&
                             <>
-                                <span className='text-white/50'>Postal code</span>
-                                <span className='text-right italic'>{addressForm.postalCode}</span>
+                                <span className='text-white/50 min-w-0 break-words'>Postal code</span>
+                                <span className='text-right italic min-w-0 break-words'>{addressForm.postalCode}</span>
                             </>
                         }
                         { addressForm.city.length > 0 &&
                             <>
-                                <span className='text-white/50'>City</span>
-                                <span className='text-right italic'>{addressForm.city}</span>
+                                <span className='text-white/50 min-w-0 break-words'>City</span>
+                                <span className='text-right italic min-w-0 break-words'>{addressForm.city}</span>
                             </>
                         }
                         { addressForm.street.length > 0 &&
                             <>
-                                <span className='text-white/50'>Street</span>
-                                <span className='text-right italic'>{addressForm.street}</span>
+                                <span className='text-white/50 min-w-0 break-words'>Street</span>
+                                <span className='text-right italic min-w-0 break-words'>{addressForm.street}</span>
                             </>
                         }
                         { addressForm.houseNumber.length > 0 &&
                             <>
-                                <span className='text-white/50'>House number</span>
-                                <span className='text-right italic'>{addressForm.houseNumber}</span>
+                                <span className='text-white/50 min-w-0 break-words'>House number</span>
+                                <span className='text-right italic min-w-0 break-words'>{addressForm.houseNumber}</span>
                             </>
                         }
                         { addressForm.additionalInfo && addressForm.additionalInfo.length > 0 &&
                             <>
-                                <span className='text-white/50'>Additional info</span>
-                                <span className='text-right italic'>{addressForm.additionalInfo}</span>
+                                <span className='text-white/50 min-w-0 break-words'>Additional info</span>
+                                <span className='text-right italic min-w-0 break-words'>{addressForm.additionalInfo}</span>
                             </>
                         }
                         { addressForm.customBillingAddress &&
@@ -407,38 +406,38 @@ export default function PostOrderPage(): ReactElement {
                                 <span className='text-center col-span-2 font-semibold'>Billing</span>
                                 { addressForm.billingCounty &&
                                     <>
-                                        <span className='text-white/50'>County</span>
-                                        <span className='text-right italic'>{addressForm.billingCounty}</span>
+                                        <span className='text-white/50 min-w-0 break-words'>County</span>
+                                        <span className='text-right italic min-w-0 break-words'>{addressForm.billingCounty}</span>
                                     </>
                                 }
                                 { addressForm.billingPostalCode &&
                                     <>
-                                        <span className='text-white/50'>Postal code</span>
-                                        <span className='text-right italic'>{addressForm.billingPostalCode}</span>
+                                        <span className='text-white/50 min-w-0 break-words'>Postal code</span>
+                                        <span className='text-right italic min-w-0 break-words'>{addressForm.billingPostalCode}</span>
                                     </>
                                 }
                                 { addressForm.billingCity &&
                                     <>
-                                        <span className='text-white/50'>City</span>
-                                        <span className='text-right italic'>{addressForm.billingCity}</span>
+                                        <span className='text-white/50 min-w-0 break-words'>City</span>
+                                        <span className='text-right italic min-w-0 break-words'>{addressForm.billingCity}</span>
                                     </>
                                 }
                                 { addressForm.billingStreet &&
                                     <>
-                                        <span className='text-white/50'>Street</span>
-                                        <span className='text-right italic'>{addressForm.billingStreet}</span>
+                                        <span className='text-white/50 min-w-0 break-words'>Street</span>
+                                        <span className='text-right italic min-w-0 break-words'>{addressForm.billingStreet}</span>
                                     </>
                                 }
                                 { addressForm.billingHouseNumber &&
                                     <>
-                                        <span className='text-white/50'>House number</span>
-                                        <span className='text-right italic'>{addressForm.billingHouseNumber}</span>
+                                        <span className='text-white/50 min-w-0 break-words'>House number</span>
+                                        <span className='text-right italic min-w-0 break-words'>{addressForm.billingHouseNumber}</span>
                                     </>
                                 }
                                 { addressForm.billingAdditionalInfo && addressForm.billingAdditionalInfo.length > 0 &&
                                     <>
-                                        <span className='text-white/50'>Additional info</span>
-                                        <span className='text-right italic'>{addressForm.billingAdditionalInfo}</span>
+                                        <span className='text-white/50 min-w-0 break-words'>Additional info</span>
+                                        <span className='text-right italic min-w-0 break-words'>{addressForm.billingAdditionalInfo}</span>
                                     </>
                                 }
                             </>
@@ -446,26 +445,26 @@ export default function PostOrderPage(): ReactElement {
                         { ( customerForm.name !== '' || customerForm.phone !== '' || customerForm.email !== '' ) && <span className='text-center col-span-2 font-semibold'>Customer</span> }
                         { customerForm.name !== '' &&
                             <>
-                                <span className='text-white/50'>Name</span>
-                                <span className='text-right italic'>{customerForm.name}</span>
+                                <span className='text-white/50 min-w-0 break-words'>Name</span>
+                                <span className='text-right italic min-w-0 break-words'>{customerForm.name}</span>
                             </>
                         }
                         { customerForm.phone !== '' &&
                             <>
-                                <span className='text-white/50'>Phone number</span>
-                                <span className='text-right italic'>{customerForm.phone}</span>
+                                <span className='text-white/50 min-w-0 break-words'>Phone number</span>
+                                <span className='text-right italic min-w-0 break-words'>{customerForm.phone}</span>
                             </>
                         }
                         { customerForm.email !== '' &&
                             <>
-                                <span className='text-white/50'>E-mail address</span>
-                                <span className='text-right italic'>{customerForm.email}</span>
+                                <span className='text-white/50 min-w-0 break-words'>E-mail address</span>
+                                <span className='text-right italic min-w-0 break-words'>{customerForm.email}</span>
                             </>
                         }
                     </div>
-                    <div className='shrink-0 w-fit mx-auto'>
-                        <button id='submit' type='submit' className={`button-add ${!isSubmittable && 'button-disabled'} !px-6 !rounded-md`}>
-                            <span className='flex gap-4 items-center'>Post order<Send /></span>
+                    <div className='shrink-0 w-full sm:w-fit mx-auto px-2 sm:px-0'>
+                        <button id='submit' type='submit' className={`button-add w-full sm:w-auto ${!isSubmittable && 'button-disabled'} !px-6 !rounded-md`}>
+                            <span className='flex justify-center gap-3 items-center'>Post order<Send /></span>
                         </button>
                     </div>
                 </div>

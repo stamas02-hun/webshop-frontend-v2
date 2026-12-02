@@ -86,7 +86,7 @@ export default function MenuDropdown ({ label, items }: DropdownProps): ReactEle
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -10, scale: 0.95 }}
                         transition={{ duration: 0.2, ease: 'easeInOut' }}
-                        className='absolute left-1/2 -translate-x-1/2 top-full mt-2 bg-[#0D0D0D] rounded-md p-1 shadow-lg z-[97]'
+                        className='lg:absolute lg:left-1/2 lg:-translate-x-1/2 top-full mt-2 bg-[#0D0D0D] rounded-md p-1 shadow-lg z-[97]'
                     >
                         <ul className='flex flex-col gap-1 text-nowrap'>
                             { items.map((item, index) => (
@@ -101,6 +101,7 @@ export default function MenuDropdown ({ label, items }: DropdownProps): ReactEle
                                                     return
                                                 }
 
+                                                item.action?.()
                                                 setOpen(false)
                                                 setOpenSubMenuIndex(-1)
                                             }}
@@ -142,7 +143,7 @@ export default function MenuDropdown ({ label, items }: DropdownProps): ReactEle
                                                         animate={{ opacity: 1, x: 0, scale: 1 }}
                                                         exit={{ opacity: 0, x: -10, scale: 0.95 }}
                                                         transition={{ duration: 0.2, ease: "easeInOut" }}
-                                                        className='absolute left-[calc(100%+0.25rem)] top-0 flex flex-col gap-1 bg-[#0D0D0D] rounded-md p-1 shadow-lg origin-top'
+                                                        className='lg:absolute left-[calc(100%+0.25rem)] top-0 flex flex-col gap-1 bg-[#0D0D0D] rounded-md px-5 py-1 lg:p-1 shadow-lg origin-top'
                                                     >
                                                         { item.submenu.map((submenuItem, subIndex) => (
                                                             <li key={subIndex} id={`submenu-item-${subIndex}`} className='flex w-full items-center gap-2'>
@@ -151,6 +152,7 @@ export default function MenuDropdown ({ label, items }: DropdownProps): ReactEle
                                                                     <Link to={submenuItem.url} className='menuitem text-sm w-full text-left hover:bg-[#080808]' onClick={() => {
                                                                         setOpen(false)
                                                                         setOpenSubMenuIndex(-1)
+                                                                        submenuItem.action?.()
                                                                     }}>
                                                                         {submenuItem.title}
                                                                     </Link>

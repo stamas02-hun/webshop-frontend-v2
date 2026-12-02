@@ -55,7 +55,7 @@ export default function OrderDetails({ order: initialOrder, products, close, isM
                             <span className='absolute right-0 cursor-pointer text-white/80 hover:text-primary-red' onClick={close}><X /></span>
                         </div>
 
-                        <div className='flex gap-8 text-white/80'>
+                        <div className='flex flex-col lg:flex-row gap-8 text-white/80'>
                             <div>
                                 <h3 className='font-semibold text-md text-center my-2'>Ordered items</h3>
                                 <div className='flex flex-col min-h-0 px-2 max-h-[40dvh] overflow-y-auto order-items-container'>
@@ -71,7 +71,7 @@ export default function OrderDetails({ order: initialOrder, products, close, isM
 
                             <div className='flex flex-col min-h-0'>
                                 <h3 className='font-semibold text-md text-center my-2'>Order details</h3>
-                                <div className='grid grid-cols-2 max-h-[40dvh] w-[20dvw] min-w-[400px] overflow-y-auto order-items-container px-2'>
+                                <div className='grid grid-cols-2 w-full lg:max-h-[40dvh] lg:w-[20dvw] lg:min-w-[400px] overflow-y-auto order-items-container px-2'>
                                     <span>Created at</span>
                                     <span className='text-right'>{formatDateTime(order.createdAt)}</span>
                                     { order.paidAt &&

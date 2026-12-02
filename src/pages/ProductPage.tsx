@@ -327,7 +327,7 @@ export default function ProductPage(): ReactElement {
                     }
 
                     { product &&
-                        <div className='grid grid-cols-[40%_1fr] gap-10'>
+                        <div className='lg:grid lg:grid-cols-[40%_1fr] gap-10'>
                             <div className='flex flex-col items-center w-full'>
                                 <div className='relative w-full max-w-[500px] aspect-square my-5'>
                                     <img
@@ -380,7 +380,7 @@ export default function ProductPage(): ReactElement {
 
                                 <div className='col-span-2 flex items-center'>
                                     <button onClick={handleAddToCart} className='button-add !rounded-md !px-10 !py-2 !w-fit flex gap-4'>
-                                        <span className='flex gap-2'><ShoppingCartPlus /> Add to cart</span>
+                                        <span className='flex gap-2 items-center'><ShoppingCartPlus /> Add to cart</span>
                                         <div className='flex items-center quantity-input'>
                                             <Minus
                                                 className='text-white/70 hover:text-white hover:scale-110'

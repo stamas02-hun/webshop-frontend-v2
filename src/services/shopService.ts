@@ -245,6 +245,22 @@ const deleteProductReview = async (reviewId: number): Promise<void> => {
     if (!response.ok) throw Error('Unable to delete review')
 }
 
+const fetchNumberOfDiscounts = async (): Promise<number> => {
+    const response: Response = await fetch(`${API_URL}/discount/number-of-active`);
+
+    if (!response.ok) throw Error('Unable to fetch number of discounts')
+
+    return await response.json()
+}
+
+const fetchFeaturedProducts = async (limit: number): Promise<Product[]> => {
+    const response: Response = await fetch(`${API_URL}/shop/featured-prods?limit=${limit}`)
+
+    if (!response.ok) throw Error('Unable to fetch featured products')
+
+    return await response.json()
+}
+
 const ShopService = {
     fetchBrands,
     fetchCategories,
@@ -266,6 +282,8 @@ const ShopService = {
     fetchReviewByProductIdAndUserId,
     editProductReview,
     deleteProductReview,
+    fetchNumberOfDiscounts,
+    fetchFeaturedProducts,
 }
 
 export default ShopService

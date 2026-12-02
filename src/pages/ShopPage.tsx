@@ -65,7 +65,7 @@ export default function ShopPage(): ReactElement {
 
             <Searchbar search={search} setSearch={setSearch} placeHolder='Search products...' />
 
-            <div className='grid grid-cols-[1fr_1fr_1fr_1fr_1fr] gap-4'>
+            <div className='flex flex-col lg:grid lg:grid-cols-[1fr_1fr_1fr_1fr_1fr] gap-4'>
                 { loadState === 'LOADING' ? (
                     <div className='col-span-5 flex justify-center'>
                         <LoadingSpinner />
