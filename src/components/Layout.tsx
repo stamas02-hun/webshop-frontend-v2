@@ -74,6 +74,7 @@ function RenderMobileMenu({ close, categories, categoryStatus, brands, brandStat
                 <X size={30} />
             </div>
             <MenuContent categories={categories} categoryStatus={categoryStatus} brands={brands} brandStatus={brandStatus} hasWorkerRole={hasWorkerRole} hasAdminRole={hasAdminRole} setMenuOpen={setMenuOpen} />
+            <NavbarUserPanel menuStyle='menuitem' closeMenu={() => setMenuOpen(false)} />
         </motion.div>,
         document.body
     )
@@ -125,7 +126,7 @@ export default function Layout({ ref }: { ref: RefObject<HTMLDivElement | null> 
                         <MenuContent categories={shopStore.categories} categoryStatus={shopStore.categoryStatus} brands={shopStore.brands} brandStatus={shopStore.brandStatus} hasWorkerRole={hasWorkerRole} hasAdminRole={hasAdminRole} setMenuOpen={setMenuOpen} />
                     </div>
                     <div className='flex items-center justify-end'>
-                        <NavbarUserPanel menuStyle='menuitem'/>
+                        <NavbarUserPanel menuStyle='menuitem' closeMenu={() => setMenuOpen(false)} />
                         <ShoppingCartSidePanel />
                     </div>
                 </div>
