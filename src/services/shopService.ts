@@ -261,6 +261,14 @@ const fetchFeaturedProducts = async (limit: number): Promise<Product[]> => {
     return await response.json()
 }
 
+const fetchActiveDiscounts = async (): Promise<Discount[]> => {
+    const response: Response = await fetch(`${API_URL}/discount/active`)
+
+    if (!response.ok) throw Error('Unable to fetch discounts')
+
+    return await response.json()
+}
+
 const ShopService = {
     fetchBrands,
     fetchCategories,
@@ -284,6 +292,7 @@ const ShopService = {
     deleteProductReview,
     fetchNumberOfDiscounts,
     fetchFeaturedProducts,
+    fetchActiveDiscounts,
 }
 
 export default ShopService

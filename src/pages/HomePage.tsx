@@ -127,7 +127,7 @@ export default function HomePage(): ReactElement {
             {
                 numberOfDiscounts > 0 &&
                 <div className='absolute top-0 w-full p-1 bg-primary-red/50 shadow-xl backdrop-blur-md text-white text-center cursor-pointer hover:underline'>
-                    <p>We currently have {numberOfDiscounts} discount{numberOfDiscounts > 1 && 's'} available. Click here to check them out!</p>
+                    <p onClick={() => navigate('/discounts')}>We currently have {numberOfDiscounts} discount{numberOfDiscounts > 1 && 's'} available. Click here to check them out!</p>
                 </div>
             }
             <div className='flex flex-col gap-4 w-[1200px] px-5 max-w-full items-center mx-auto'>
