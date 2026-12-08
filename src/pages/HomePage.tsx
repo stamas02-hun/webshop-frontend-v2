@@ -127,7 +127,7 @@ export default function HomePage(): ReactElement {
             {
                 numberOfDiscounts > 0 &&
                 <div className='absolute top-0 w-full p-1 bg-primary-red/50 shadow-xl backdrop-blur-md text-white text-center cursor-pointer hover:underline'>
-                    <p>We currently have {numberOfDiscounts} discount{numberOfDiscounts > 1 && 's'} available. Click here to check them out!</p>
+                    <p onClick={() => navigate('/discounts')}>We currently have {numberOfDiscounts} discount{numberOfDiscounts > 1 && 's'} available. Click here to check them out!</p>
                 </div>
             }
             <div className='flex flex-col gap-4 w-[1200px] px-5 max-w-full items-center mx-auto'>
@@ -141,7 +141,7 @@ export default function HomePage(): ReactElement {
                     {
                         categories.length > 0 ?
                             categories.map(c => (
-                                <div key={c.id} className='flex flex-col gap-4 items-center p-4 rounded-md hover:shadow-md bg-gray-secondary'>
+                                <div key={c.id} className='flex flex-col gap-4 items-center p-4 rounded-md hover:shadow-md bg-gray-secondary text-center'>
                                     <div className='flex flex-col items-center gap-2'>
                                         { iconMap.get(c.icon) }
                                         <h2 className='text-xl'>{c.name}</h2>
@@ -157,25 +157,25 @@ export default function HomePage(): ReactElement {
                     }
                 </div>
 
-                <div className='p-3 border-black w-full'>
+                <div className='p-3 border-black w-full text-center'>
                     <h2 className='text-2xl text-semibold text-center mb-2'>Why choose us?</h2>
                     <div className='grid grid-cols-2 lg:grid-cols-4 gap-4 w-full'>
-                        <div className='bg-gray-secondary rounded-md p-2 hover:shadow-md'>
+                        <div className='bg-gray-secondary rounded-md p-4 hover:shadow-md'>
                             <div className='flex w-full justify-center my-2 '><Zap size={30} /></div>
                             <h3 className='text-xl text-center my-2'>Quick ordering process</h3>
                             <p>Order components and peripherals from your favourite brands quickly. With a registered account you can save your addresses to make the process even faster.</p>
                         </div>
-                        <div className='bg-gray-secondary rounded-md p-2 hover:shadow-md'>
+                        <div className='bg-gray-secondary rounded-md p-4 hover:shadow-md'>
                             <div className='flex w-full justify-center my-2'><BadgePercent size={30} /></div>
                             <h3 className='text-xl text-center my-2'>Frequent discounts and promotions</h3>
                             <p>We offer weekly discounts for you, to get your parts cheaper than ever before.</p>
                         </div>
-                        <div className='bg-gray-secondary rounded-md p-2 hover:shadow-md'>
+                        <div className='bg-gray-secondary rounded-md p-4 hover:shadow-md'>
                             <div className='flex w-full justify-center my-2'><Search size={30} /></div>
                             <h3 className='text-xl text-center my-2'>Intelligent search</h3>
                             <p>Browse products by your preferred brands and categories. Find what you need quickly. Ignore everything else.</p>
                         </div>
-                        <div className='bg-gray-secondary rounded-md p-2 hover:shadow-md'>
+                        <div className='bg-gray-secondary rounded-md p-4 hover:shadow-md'>
                             <div className='flex w-full justify-center my-2'><Boxes size={30} /></div>
                             <h3 className='text-xl text-center my-2'>Persistent restocks</h3>
                             <p>Check our stock for your favourite products in real time. We are out of what you need? Don't worry, we restock twice a week!</p>

@@ -47,6 +47,12 @@ export default function ShopPage(): ReactElement {
         }
     }, [pageNumber, search, categoryId, brandId, featured, scrollContainerRef])
 
+    useEffect(() => {
+        const resetPageNumber = () => setPageNumber(0)
+        
+        void resetPageNumber()
+    }, [searchParams, search]);
+
     const handleNext = () => {
         if (pageNumber < productPage!.totalPages - 1) {
             setPageNumber(prev => prev + 1)
